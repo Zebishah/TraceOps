@@ -39,9 +39,7 @@ def test_embedding_batches_preserve_order_and_task_type(monkeypatch):
     monkeypatch.setattr(embeddings_module, "EMBEDDING_BATCH_SIZE", 2)
     vectors = asyncio.run(embeddings_module.embed_texts(["1", "2", "3"]))
     assert len(vectors) == 3
-    assert [v[0] for v in vectors] == pytest.approx(
-        [i / math.hypot(i, 1) for i in range(1, 4)]
-    )
+    assert [v[0] for v in vectors] == pytest.approx([i / math.hypot(i, 1) for i in range(1, 4)])
     assert all(r["taskType"] == "RETRIEVAL_DOCUMENT" for r in requests)
     assert all(r["outputDimensionality"] == 2 for r in requests)
     query = asyncio.run(embeddings_module.embed_query("4"))
