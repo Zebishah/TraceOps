@@ -483,9 +483,9 @@ async def workspace(
             "model": settings.generation_model,
         },
         {
-            "name": "Mistral",
-            "role": "Document extraction and embeddings",
-            "configured": bool(settings.mistral_api_key),
+            "name": "Gemini",
+            "role": "Text embeddings",
+            "configured": bool(settings.gemini_api_key),
             "model": settings.embedding_model,
         },
         {

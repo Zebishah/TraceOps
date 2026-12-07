@@ -1,10 +1,10 @@
-"""Mistral embeddings with bounded retries and strict validation."""
+"""Gemini text embeddings with bounded retries and strict validation."""
 
 import asyncio
 import logging
 import math
 from functools import lru_cache
-from typing import Any, cast
+from typing import Any, Literal
 
 import httpx
 
@@ -16,40 +16,35 @@ logger = logging.getLogger(__name__)
 
 MAX_CONCURRENT_EMBEDDING_REQUESTS = 3
 MAX_EMBEDDING_ATTEMPTS = 3
+EMBEDDING_BATCH_SIZE = 16
 
 _embedding_semaphore: asyncio.Semaphore | None = None
 
 
 def get_embedding_semaphore() -> asyncio.Semaphore:
     global _embedding_semaphore
-
     if _embedding_semaphore is None:
         _embedding_semaphore = asyncio.Semaphore(MAX_CONCURRENT_EMBEDDING_REQUESTS)
-
     return _embedding_semaphore
 
 
 @lru_cache
-def get_mistral_embedding_client() -> httpx.AsyncClient:
+def get_gemini_embedding_client() -> httpx.AsyncClient:
     settings = get_settings()
-
     return httpx.AsyncClient(
-        base_url="https://api.mistral.ai",
+        base_url="https://generativelanguage.googleapis.com",
         headers={
-            "Authorization": f"Bearer {settings.mistral_api_key}",
+            "x-goog-api-key": settings.gemini_api_key,
             "Content-Type": "application/json",
         },
-        timeout=settings.mistral_timeout_seconds,
+        timeout=settings.gemini_timeout_seconds,
     )
 
 
-async def close_mistral_embedding_client() -> None:
-    if get_mistral_embedding_client.cache_info().currsize == 0:
-        return
-
-    client = get_mistral_embedding_client()
-    await client.aclose()
-    get_mistral_embedding_client.cache_clear()
+async def close_gemini_embedding_client() -> None:
+    if get_gemini_embedding_client.cache_info().currsize:
+        await get_gemini_embedding_client().aclose()
+        get_gemini_embedding_client.cache_clear()
 
 
 def validate_embedding_response(
@@ -58,111 +53,98 @@ def validate_embedding_response(
     expected_count: int,
     expected_dimension: int,
 ) -> list[list[float]]:
-    """Require one complete, finite vector per input index."""
-
-    if not isinstance(payload, dict):
-        raise RuntimeError("Mistral returned an invalid embeddings response")
-
-    data = payload.get("data")
-
+    """Gemini returns vectors in request order. Validate and normalize each."""
+    data = payload.get("embeddings") if isinstance(payload, dict) else None
     if not isinstance(data, list) or len(data) != expected_count:
-        raise RuntimeError("Mistral embedding count does not match input count")
+        raise RuntimeError("Gemini embedding count does not match input count")
 
-    ordered: list[list[float] | None] = [None] * expected_count
-    seen: set[int] = set()
-
+    vectors: list[list[float]] = []
     for item in data:
-        if not isinstance(item, dict):
-            raise RuntimeError("Mistral returned an invalid embedding item")
-
-        index = item.get("index")
-
-        if type(index) is not int or index < 0 or index >= expected_count or index in seen:
-            raise RuntimeError("Mistral returned duplicate or invalid embedding index")
-
-        raw_vector = item.get("embedding")
-
-        if not isinstance(raw_vector, list) or len(raw_vector) != expected_dimension:
-            raise RuntimeError("Mistral embedding dimension does not match configuration")
-
+        raw = item.get("values") if isinstance(item, dict) else None
+        if not isinstance(raw, list) or len(raw) != expected_dimension:
+            raise RuntimeError("Gemini embedding dimension does not match configuration")
         vector: list[float] = []
-
-        for value in raw_vector:
+        for value in raw:
             if isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise RuntimeError("Mistral returned a nonnumeric embedding value")
-
+                raise RuntimeError("Gemini returned a nonnumeric embedding value")
             number = float(value)
-
             if not math.isfinite(number):
-                raise RuntimeError("Mistral returned a nonfinite embedding value")
-
+                raise RuntimeError("Gemini returned a nonfinite embedding value")
             vector.append(number)
-
-        seen.add(index)
-        ordered[index] = vector
-
-    if seen != set(range(expected_count)):
-        raise RuntimeError("Mistral embedding indices are incomplete")
-
-    return [vector for vector in ordered if vector is not None]
+        norm = math.hypot(*vector)
+        if not math.isfinite(norm) or norm == 0:
+            raise RuntimeError("Gemini returned an invalid embedding norm")
+        vectors.append([value / norm for value in vector])
+    return vectors
 
 
-async def embed_texts(texts: list[str]) -> list[list[float]]:
+async def _embed(
+    texts: list[str],
+    *,
+    task_type: Literal["RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"],
+) -> list[list[float]]:
     if not texts:
         return []
 
     settings = get_settings()
-    client = get_mistral_embedding_client()
+    client = get_gemini_embedding_client()
+    model = f"models/{settings.embedding_model}"
+    vectors: list[list[float]] = []
 
-    async def send_request(attempt: int) -> httpx.Response:
-        async def call() -> httpx.Response:
-            semaphore = get_embedding_semaphore()
+    async def embed_batch(batch: list[str]) -> list[list[float]]:
+        requests = [
+            {
+                "model": model,
+                "content": {"parts": [{"text": text}]},
+                "taskType": task_type,
+                "outputDimensionality": settings.embedding_dimension,
+            }
+            for text in batch
+        ]
 
-            async with semaphore:
-                return await client.post(
-                    "/v1/embeddings",
-                    json={
-                        "model": settings.embedding_model,
-                        "input": texts,
-                    },
-                )
+        async def send_request(attempt: int) -> httpx.Response:
+            async def call() -> httpx.Response:
+                async with get_embedding_semaphore():
+                    return await client.post(
+                        f"/v1beta/{model}:batchEmbedContents",
+                        json={"requests": requests},
+                    )
 
-        return await observe_external_call(
-            provider="mistral",
-            operation="embeddings",
-            metadata={
+            return await observe_external_call(
+                provider="gemini",
+                operation="embeddings",
+                metadata={"model": settings.embedding_model, "attempt": attempt + 1},
+                call=call,
+            )
+
+        response = await request_with_retry(
+            send=send_request,
+            max_attempts=MAX_EMBEDDING_ATTEMPTS,
+        )
+        logger.info(
+            "external_http_response",
+            extra={
+                "provider": "gemini",
+                "operation": "embeddings",
                 "model": settings.embedding_model,
-                "attempt": attempt + 1,
+                "status_code": response.status_code,
             },
-            call=call,
+        )
+        response.raise_for_status()
+        return validate_embedding_response(
+            payload=response.json(),
+            expected_count=len(batch),
+            expected_dimension=settings.embedding_dimension,
         )
 
-    response = await request_with_retry(
-        send=send_request,
-        max_attempts=MAX_EMBEDDING_ATTEMPTS,
-    )
+    for start in range(0, len(texts), EMBEDDING_BATCH_SIZE):
+        vectors.extend(await embed_batch(texts[start : start + EMBEDDING_BATCH_SIZE]))
+    return vectors
 
-    logger.info(
-        "external_http_response",
-        extra={
-            "provider": "mistral",
-            "operation": "embeddings",
-            "model": settings.embedding_model,
-            "status_code": response.status_code,
-        },
-    )
 
-    response.raise_for_status()
-
-    payload = cast(dict[str, Any], response.json())
-
-    return validate_embedding_response(
-        payload=payload,
-        expected_count=len(texts),
-        expected_dimension=settings.embedding_dimension,
-    )
+async def embed_texts(texts: list[str]) -> list[list[float]]:
+    return await _embed(texts, task_type="RETRIEVAL_DOCUMENT")
 
 
 async def embed_query(query: str) -> list[float]:
-    embeddings = await embed_texts([query])
-    return embeddings[0]
+    return (await _embed([query], task_type="RETRIEVAL_QUERY"))[0]

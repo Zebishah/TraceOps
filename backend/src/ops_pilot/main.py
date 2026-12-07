@@ -6,7 +6,7 @@ import inngest
 import inngest.fast_api
 from fastapi import FastAPI
 
-from ops_pilot.ai.embeddings import close_mistral_embedding_client
+from ops_pilot.ai.embeddings import close_gemini_embedding_client
 from ops_pilot.ai.reranker import close_voyage_reranker_client
 from ops_pilot.api.exception_handlers import register_exception_handlers
 from ops_pilot.api.request_context import (
@@ -57,7 +57,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             await close_redis_client()
         finally:
             try:
-                await close_mistral_embedding_client()
+                await close_gemini_embedding_client()
             finally:
                 try:
                     await close_voyage_reranker_client()

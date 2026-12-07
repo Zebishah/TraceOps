@@ -46,17 +46,17 @@ class Settings(BaseSettings):
 
     qdrant_url: str
     qdrant_api_key: str
-    qdrant_collection_name: str = "ops_pilot_document_chunks_v2"
-    qdrant_memory_collection_name: str = "ops_pilot_incident_memories_v1"
-    qdrant_project_knowledge_collection_name: str = "ops_pilot_project_knowledge_v1"
+    qdrant_collection_name: str = "ops_pilot_document_chunks_gemini_v1"
+    qdrant_memory_collection_name: str = "ops_pilot_incident_memories_gemini_v1"
+    qdrant_project_knowledge_collection_name: str = "ops_pilot_project_knowledge_gemini_v1"
 
     inngest_event_key: str | None = None
     inngest_signing_key: str | None = None
     inngest_dev: bool = True
 
-    mistral_api_key: str
-    embedding_model: str = "mistral-embed"
-    embedding_dimension: int = 1024
+    gemini_api_key: str = Field(repr=False, min_length=1)
+    embedding_model: Literal["gemini-embedding-001"] = "gemini-embedding-001"
+    embedding_dimension: int = Field(default=1024, ge=1, le=3072)
     enable_approval_resume_cron: bool = False
 
     # Financial recovery remains disabled by default.
@@ -71,7 +71,7 @@ class Settings(BaseSettings):
     approval_recovery_quarantine_age_alert_seconds: int = 3600
     approval_recovery_processing_alert_count: int = 25
 
-    mistral_timeout_seconds: float = 30.0
+    gemini_timeout_seconds: float = 30.0
     voyage_timeout_seconds: float = 30.0
     groq_timeout_seconds: float = 30.0
 
@@ -186,8 +186,24 @@ class Settings(BaseSettings):
 
         if self.mcp_refresh_token_expire_days <= 0:
             raise ValueError("MCP_REFRESH_TOKEN_EXPIRE_DAYS must be greater than 0")
-        if self.mistral_timeout_seconds <= 0:
-            raise ValueError("MISTRAL_TIMEOUT_SECONDS must be greater than 0")
+        if not self.gemini_api_key.strip():
+            raise ValueError("GEMINI_API_KEY must be nonempty")
+
+        legacy_collections = {
+            "ops_pilot_document_chunks_v2",
+            "ops_pilot_incident_memories_v1",
+            "ops_pilot_project_knowledge_v1",
+        }
+        collections = {
+            self.qdrant_collection_name,
+            self.qdrant_memory_collection_name,
+            self.qdrant_project_knowledge_collection_name,
+        }
+        if collections & legacy_collections or len(collections) != 3:
+            raise ValueError("Gemini requires three distinct, non-legacy Qdrant collections")
+
+        if self.gemini_timeout_seconds <= 0:
+            raise ValueError("GEMINI_TIMEOUT_SECONDS must be greater than 0")
 
         if self.voyage_timeout_seconds <= 0:
             raise ValueError("VOYAGE_TIMEOUT_SECONDS must be greater than 0")

@@ -59,7 +59,7 @@ async def index_incident_memory(
     )
 
     # End the PostgreSQL transaction before waiting
-    # on Qdrant/Mistral.
+    # on Qdrant/Gemini.
     await session.rollback()
 
     await ensure_memory_collection()
