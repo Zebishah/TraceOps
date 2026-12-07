@@ -105,21 +105,20 @@ async def test_retry_respects_total_budget() -> None:
 
 
 @pytest.mark.parametrize(
-    "indices",
+    "payload",
     [
-        [0, 0],
-        [0, 2],
-        [-1, 1],
-        [True, 1],
+        {},
+        {"embeddings": []},
+        {"embeddings": [{"values": [0.1]}]},
+        {"embeddings": [{"values": [True, 0.2]}]},
+        {"embeddings": [{"values": [0.0, 0.0]}]},
     ],
 )
-def test_embeddings_reject_bad_indices(indices: list) -> None:
-    payload = {"data": [{"index": index, "embedding": [0.1, 0.2]} for index in indices]}
-
+def test_embeddings_reject_invalid_payloads(payload: dict) -> None:
     with pytest.raises(RuntimeError):
         embeddings.validate_embedding_response(
             payload=payload,
-            expected_count=2,
+            expected_count=1,
             expected_dimension=2,
         )
 
@@ -128,11 +127,7 @@ def test_embeddings_reject_bad_indices(indices: list) -> None:
 def test_embeddings_reject_nonfinite_values(bad_value: float) -> None:
     with pytest.raises(RuntimeError):
         embeddings.validate_embedding_response(
-            payload={
-                "data": [
-                    {"index": 0, "embedding": [0.1, bad_value]},
-                ]
-            },
+            payload={"embeddings": [{"values": [0.1, bad_value]}]},
             expected_count=1,
             expected_dimension=2,
         )
@@ -182,7 +177,8 @@ async def test_embedding_client_retries_timeout(
                     200,
                     request=httpx.Request(
                         "POST",
-                        "https://api.mistral.ai/v1/embeddings",
+                        "https://generativelanguage.googleapis.com/v1beta/"
+                        "models/gemini-embedding-001:batchEmbedContents",
                     ),
                     json={
                         "data": [
@@ -198,17 +194,17 @@ async def test_embedding_client_retries_timeout(
         embeddings,
         "get_settings",
         lambda: SimpleNamespace(
-            embedding_model="mistral-embed",
+            embedding_model="gemini-embedding-001",
             embedding_dimension=2,
         ),
     )
     monkeypatch.setattr(
         embeddings,
-        "get_mistral_embedding_client",
+        "get_gemini_embedding_client",
         lambda: client,
     )
 
-    assert await embeddings.embed_texts(["example"]) == [[0.1, 0.2]]
+    assert await embeddings.embed_texts(["example"]) == [[0.6, 0.8]]
     assert client.post.await_count == 2
 
 

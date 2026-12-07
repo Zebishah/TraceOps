@@ -10,7 +10,7 @@ TEST_ENV = {
     "S3_BUCKET_NAME": "test-bucket",
     "QDRANT_URL": "http://localhost:6333",
     "QDRANT_API_KEY": "test-qdrant-key",
-    "MISTRAL_API_KEY": "test-mistral-key",
+    "GEMINI_API_KEY": "test-gemini-key",
     "VOYAGE_API_KEY": "test-voyage-key",
     "GROQ_API_KEY": "test-groq-key",
 }

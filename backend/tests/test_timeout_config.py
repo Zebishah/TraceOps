@@ -20,7 +20,7 @@ def make_settings(
         "s3_bucket_name": "test-bucket",
         "qdrant_url": "http://localhost:6333",
         "qdrant_api_key": "test-qdrant-key",
-        "mistral_api_key": "test-mistral-key",
+        "gemini_api_key": "test-gemini-key",
         "voyage_api_key": "test-voyage-key",
         "groq_api_key": "test-groq-key",
     }
@@ -34,8 +34,8 @@ def make_settings(
     ("field", "message"),
     [
         (
-            "mistral_timeout_seconds",
-            "MISTRAL_TIMEOUT_SECONDS",
+            "gemini_timeout_seconds",
+            "GEMINI_TIMEOUT_SECONDS",
         ),
         (
             "voyage_timeout_seconds",
@@ -68,13 +68,13 @@ def test_provider_timeout_must_be_positive(
 
 def test_provider_timeout_configuration_is_accepted() -> None:
     settings = make_settings(
-        mistral_timeout_seconds=20.0,
+        gemini_timeout_seconds=20.0,
         voyage_timeout_seconds=25.0,
         n8n_timeout_seconds=8.0,
         groq_timeout_seconds=35.0,
     )
 
-    assert settings.mistral_timeout_seconds == 20.0
+    assert settings.gemini_timeout_seconds == 20.0
     assert settings.voyage_timeout_seconds == 25.0
     assert settings.n8n_timeout_seconds == 8.0
     assert settings.groq_timeout_seconds == 35.0

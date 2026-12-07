@@ -53,7 +53,7 @@ def setup_indexing(monkeypatch, chunks):
         "get_settings",
         lambda: SimpleNamespace(
             qdrant_collection_name="test_documents",
-            embedding_model="mistral-embed",
+            embedding_model="gemini-embedding-001",
         ),
     )
     monkeypatch.setattr(

@@ -21,7 +21,7 @@ def make_settings(
         "s3_bucket_name": "test-bucket",
         "qdrant_url": "http://localhost:6333",
         "qdrant_api_key": "test-qdrant-key",
-        "mistral_api_key": "test-mistral-key",
+        "gemini_api_key": "test-gemini-key",
         "voyage_api_key": "test-voyage-key",
         "groq_api_key": "test-groq-key",
         "inngest_event_key": "test-event-key",

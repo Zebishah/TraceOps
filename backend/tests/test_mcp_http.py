@@ -70,7 +70,7 @@ def test_mcp_http_security(
         close_redis,
     )
     monkeypatch.setattr(
-        "ops_pilot.main.close_mistral_embedding_client",
+        "ops_pilot.main.close_gemini_embedding_client",
         close_mistral,
     )
     monkeypatch.setattr(

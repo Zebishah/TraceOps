@@ -33,7 +33,7 @@ def test_source_does_not_print_sensitive_credentials() -> None:
     sensitive_names = {
         "jwt_secret_key",
         "aws_secret_access_key",
-        "mistral_api_key",
+        "gemini_api_key",
         "voyage_api_key",
         "groq_api_key",
         "qdrant_api_key",

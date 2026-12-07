@@ -120,7 +120,7 @@ async def test_index_project_knowledge_directory(
     active_alias = f"{legacy_name}__active"
 
     fake_settings = SimpleNamespace(
-        embedding_model="mistral-embed",
+        embedding_model="gemini-embedding-001",
         embedding_dimension=3,
         qdrant_project_knowledge_collection_name=legacy_name,
     )
@@ -215,7 +215,7 @@ async def test_index_project_knowledge_directory(
         "section": "Architecture",
         "chunk_index": 0,
         "text": "OpsPilot uses LangGraph for incident workflows.",
-        "embedding_model": "mistral-embed",
+        "embedding_model": "gemini-embedding-001",
     }
 
     fake_client.count.assert_awaited_once_with(
@@ -338,7 +338,7 @@ async def test_qdrant_upload_failure_preserves_existing_knowledge(
     old_collection = f"{legacy_name}__v_previous"
 
     fake_settings = SimpleNamespace(
-        embedding_model="mistral-embed",
+        embedding_model="gemini-embedding-001",
         embedding_dimension=3,
         qdrant_project_knowledge_collection_name=legacy_name,
     )

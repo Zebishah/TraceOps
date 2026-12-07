@@ -23,7 +23,7 @@ async def test_external_call_logs_success(
 
     with caplog.at_level(logging.INFO):
         result = await observe_external_call(
-            provider="mistral",
+            provider="gemini",
             operation="embeddings",
             call=fake_call,
         )
@@ -35,7 +35,7 @@ async def test_external_call_logs_success(
         next(record for record in caplog.records if record.message == "external_call_succeeded"),
     )
 
-    assert success_record.provider == "mistral"
+    assert success_record.provider == "gemini"
     assert success_record.operation == "embeddings"
     assert success_record.duration_ms >= 0
 

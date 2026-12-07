@@ -24,8 +24,8 @@ def test_structured_log_combines_request_and_operation_context() -> None:
             exc_info=None,
         )
 
-        record.provider = "mistral"
-        record.model = "mistral-embed"
+        record.provider = "gemini"
+        record.model = "gemini-embedding-001"
         record.operation = "embeddings"
         record.status_code = 200
         record.attempt = 1
@@ -34,8 +34,8 @@ def test_structured_log_combines_request_and_operation_context() -> None:
         payload = json.loads(formatter.format(record))
 
         assert payload["request_id"] == "req-observability-123"
-        assert payload["provider"] == "mistral"
-        assert payload["model"] == "mistral-embed"
+        assert payload["provider"] == "gemini"
+        assert payload["model"] == "gemini-embedding-001"
         assert payload["operation"] == "embeddings"
         assert payload["status_code"] == "200"
         assert payload["attempt"] == "1"

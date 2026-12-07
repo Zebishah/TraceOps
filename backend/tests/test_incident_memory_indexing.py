@@ -112,7 +112,7 @@ def test_index_incident_memory_upserts_memory(
         "get_settings",
         lambda: SimpleNamespace(
             qdrant_memory_collection_name=("ops_pilot_incident_memories_v1"),
-            embedding_model="mistral-embed",
+            embedding_model="gemini-embedding-001",
         ),
     )
 
