@@ -180,11 +180,7 @@ async def test_embedding_client_retries_timeout(
                         "https://generativelanguage.googleapis.com/v1beta/"
                         "models/gemini-embedding-001:batchEmbedContents",
                     ),
-                    json={
-                        "data": [
-                            {"index": 0, "embedding": [0.1, 0.2]},
-                        ]
-                    },
+                    json={"embeddings": [{"values": [3.0, 4.0]}]},
                 ),
             ]
         )
