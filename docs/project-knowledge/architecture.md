@@ -18,7 +18,7 @@ Redis is used as an optimization and caching layer.
 
 S3-compatible object storage stores uploaded documents and extracted artifacts.
 
-Mistral generates embeddings.
+Gemini generates embeddings.
 
 Voyage reranks retrieved passages.
 

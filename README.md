@@ -27,7 +27,7 @@ Previously branded OpsPilot and IncidentIQ, this repository now uses TraceOps as
 |---|---|
 | Backend | Python 3.12+, FastAPI, Pydantic, SQLAlchemy, Alembic |
 | Agents | LangGraph, LangChain, Groq |
-| Retrieval | Qdrant, Mistral embeddings, Voyage reranking, document and incident-memory retrieval |
+| Retrieval | Qdrant, Gemini embeddings, Voyage reranking, document and incident-memory retrieval |
 | Durable state | PostgreSQL, LangGraph PostgreSQL checkpoints |
 | Infrastructure | Redis, AWS S3, Inngest, n8n |
 | AI integrations | Model Context Protocol, OAuth, voice/STT endpoints, optional Qwen LoRA/QLoRA fine-tuning tooling |

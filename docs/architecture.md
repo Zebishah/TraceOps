@@ -29,7 +29,7 @@ Upload
 → S3-compatible object storage
 → text extraction
 → page-aware chunking
-→ Mistral embeddings
+→ Gemini embeddings
 → Qdrant indexing
 
 PostgreSQL stores document metadata and processing state.
@@ -42,7 +42,7 @@ Retrieval is implemented explicitly rather than hidden behind a
 framework abstraction:
 
 Question or incident
-→ Mistral query embedding
+→ Gemini query embedding
 → tenant-filtered Qdrant vector search
 → candidate chunks
 → Voyage reranking
@@ -103,7 +103,7 @@ LangChain:
 - structured model output
 - output parsing
 
-Mistral:
+Gemini:
 - embeddings
 
 Qdrant:

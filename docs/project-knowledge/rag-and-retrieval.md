@@ -12,7 +12,7 @@ Upload
 → S3-compatible storage
 → text extraction
 → page-aware chunking
-→ Mistral embeddings
+→ Gemini embeddings
 → Qdrant indexing
 
 PostgreSQL stores document metadata and processing state.
@@ -24,7 +24,7 @@ Qdrant stores searchable vector representations of document chunks.
 A query follows this flow:
 
 Question or incident
-→ Mistral query embedding
+→ Gemini query embedding
 → Qdrant vector search
 → tenant filtering
 → candidate chunks
