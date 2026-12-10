@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 
-
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 DEPLOYMENT_WORKFLOWS = BACKEND_ROOT / "infrastructure" / "n8n"
 PACKAGED_WORKFLOWS = (
