@@ -3,7 +3,7 @@
 import { TraceOpsActionSpinner } from '@/components/workspace/trace-ops-loader';
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import { ArrowLeft, CircleCheck, Mail, MailCheck } from 'lucide-react';
+import { ArrowLeft, CircleCheck, Eye, EyeOff, Mail, MailCheck } from 'lucide-react';
 import { z } from 'zod';
 import { ApiError, post } from '@/lib/product/client';
 import { registrationResponseSchema, verificationTokenFromFragment } from '@/lib/product/auth-contracts';
@@ -33,6 +33,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [claimCooldown, setClaimCooldown] = useState(0);
   const autoRequested = useRef(new Set<string>());
@@ -45,7 +46,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
       const verify = window.location.pathname === '/verify-email';
       setIsRegister(window.location.pathname === '/register'); setIsVerification(verify);
       setError(''); setNotice(''); setCode(''); setVerified(false);
-      setVerificationEmail(''); setCooldown(0); setToken(null); formRef.current?.reset();
+      setVerificationEmail(''); setCooldown(0); setToken(null); setShowPassword(false); formRef.current?.reset();
       if (!verify) { pendingVerificationToken = null; return; }
       const fragment = window.location.hash;
       if (fragment) {
@@ -98,7 +99,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
     event.preventDefault(); if (pending) return;
     const next = !isRegister;
     window.history.pushState(null, '', next ? '/register' : '/login');
-    formRef.current?.reset(); setError(''); setNotice(''); setIsRegister(next);
+    formRef.current?.reset(); setShowPassword(false); setError(''); setNotice(''); setIsRegister(next);
     titleRef.current?.focus({ preventScroll: true });
   }
   function reportFailure(cause: unknown, claim = false) {
@@ -114,6 +115,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
     const fields = new FormData(event.currentTarget);
     const address = String(fields.get('email') ?? '').trim();
     const password = String(fields.get('password') ?? '');
+    setShowPassword(false);
     try {
       if (isRegister) {
         const result = await post('auth/register', registrationResponseSchema, {
@@ -207,7 +209,15 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
         <form ref={formRef} onSubmit={submit} aria-busy={pending} className="auth-fields">
           {isRegister && <><div className="auth-field-pair"><label>Full name<input name="full_name" required maxLength={200} autoComplete="name" placeholder="Your full name" disabled={pending} /></label><label>Organization name<input name="organization_name" required maxLength={200} autoComplete="organization" placeholder="Your organization" disabled={pending} /></label></div><label>Workspace slug<input name="organization_slug" required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="your-team" autoCapitalize="none" spellCheck={false} disabled={pending} aria-describedby="auth-slug-help" /><small id="auth-slug-help">Lowercase letters, numbers, and single hyphens.</small></label></>}
           <label>Email address<input name="email" type="email" required maxLength={320} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="you@company.com" disabled={pending} /></label>
-          <label>Password<input name="password" type="password" required minLength={isRegister ? 8 : 1} maxLength={128} autoComplete={isRegister ? 'new-password' : 'current-password'} placeholder={isRegister ? 'At least 8 characters' : 'Enter your password'} disabled={pending} /></label>
+          <div className="auth-password-control">
+            <label htmlFor="auth-password">Password</label>
+            <div className="auth-password-field">
+              <input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} required minLength={isRegister ? 8 : 1} maxLength={128} autoComplete={isRegister ? 'new-password' : 'current-password'} placeholder={isRegister ? 'At least 8 characters' : 'Enter your password'} disabled={pending} />
+              <button type="button" className="auth-password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-controls="auth-password" disabled={pending} onClick={() => setShowPassword(value => !value)}>
+                {showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}
+              </button>
+            </div>
+          </div>
           {isRegister && <p className="auth-field-note">We’ll email you a six-digit verification code before you can enter your workspace.</p>}
           {error && <p ref={errorRef} tabIndex={-1} className="form-error" role="alert">{error}</p>}
           <button className="auth-submit" disabled={pending || cooldown > 0} type="submit"><span>{pending ? <><TraceOpsActionSpinner label={isRegister ? 'Creating workspace' : 'Signing in'} /> {isRegister ? 'Creating workspace…' : 'Signing in…'}</> : cooldown > 0 ? `Try again in ${cooldown}s` : isRegister ? 'Create your workspace' : 'Enter your workspace'}</span><span className="auth-submit-arrow" aria-hidden="true">↗</span></button>
