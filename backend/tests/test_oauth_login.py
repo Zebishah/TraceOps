@@ -122,7 +122,7 @@ def test_page_explains_real_permissions_and_escapes_client(flow):
     for flag in ("__Host-opspilot_oauth_browser=", "HttpOnly", "Secure", "SameSite=lax", "Path=/"):
         assert flag in cookie
     assert response.headers["cache-control"] == "no-store"
-    assert response.headers["referrer-policy"] == "no-referrer"
+    assert response.headers["referrer-policy"] == "strict-origin"
     assert response.headers["x-frame-options"] == "DENY"
     csp = response.headers["content-security-policy"]
     assert "default-src 'none'" in csp
@@ -235,12 +235,13 @@ def test_malformed_proof_is_a_safe_error(flow, proof):
     flow.auth.assert_not_awaited()
 
 
-def test_cross_origin_submission_rejected(flow):
+@pytest.mark.parametrize("origin", ["https://foreign.example", "null"])
+def test_cross_origin_submission_rejected(flow, origin):
     _, fields = open_form(flow)
     response = flow.client.post(
         "/oauth/login",
         data=fields | {"decision": "deny"},
-        headers={"Origin": "https://foreign.example"},
+        headers={"Origin": origin},
     )
     assert response.status_code == 403
     flow.code.assert_not_awaited()

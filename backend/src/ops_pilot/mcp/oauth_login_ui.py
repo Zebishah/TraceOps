@@ -118,7 +118,9 @@ def render_login(
     headers = {
         "Cache-Control": "no-store",
         "Pragma": "no-cache",
-        "Referrer-Policy": "no-referrer",
+        # Send only the origin, never the authorization URL or its query parameters.
+        # no-referrer causes native form POSTs to send Origin: null.
+        "Referrer-Policy": "strict-origin",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
         "Content-Security-Policy": (
