@@ -52,9 +52,13 @@ PostgreSQL is the source of truth. Qdrant stores retrieval vectors; Redis suppor
 | `backend/migrations/` | Alembic database migrations |
 | `backend/tests/` | Backend unit, contract, and integration coverage |
 | `backend/finetuning/` | Optional model training, serving, and evaluation tools |
-| `backend/infrastructure/n8n/` | Importable automation workflow definitions |
+| `backend/infrastructure/n8n/` | Importable automation workflow definitions and n8n image |
+| `backend/src/ops_pilot/integrations/n8n_assets/workflows/` | Matching packaged workflow definitions |
+| `infrastructure/n8n/` | Repository-root n8n image entry point |
 | `frontend/` | Landing page, authenticated workspace, and backend proxy |
 | `docs/` | Architecture, authentication, knowledge, and deployment guides |
+
+The Python import package and deployed configuration identifiers retain their original names for compatibility. The frontend hosting configuration and Worker are functional build dependencies, not disposable local artifacts. See [workflow asset organization](backend/infrastructure/n8n/README.md).
 
 ## Local development
 

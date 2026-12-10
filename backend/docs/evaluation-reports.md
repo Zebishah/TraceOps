@@ -4,7 +4,7 @@ The dashboard selects an organization from the signed-in account's `/api/v1/auth
 
 ## Generate a report
 
-From `ops-pilot/backend`, with the backend dependencies and AI/retrieval configuration available:
+From `TraceOps/backend`, with the backend dependencies and AI/retrieval configuration available:
 
 ```sh
 uv run python scripts/run_evaluations.py --backend-url https://ops-pilot-bjmb.onrender.com
