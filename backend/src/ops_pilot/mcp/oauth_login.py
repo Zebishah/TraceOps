@@ -1,5 +1,6 @@
 """Browser sign-in and consent for existing MCP OAuth clients."""
 
+import logging
 import re
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -53,6 +54,7 @@ _LIMITS = {
     "redirect_uri_explicit": 5,
 }
 _CHALLENGE = re.compile(r"^[A-Za-z0-9_-]{43}$")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -197,11 +199,13 @@ async def oauth_login_submit(request: Request) -> Response:
         values,
         proof,
     ):
+        logger.warning("mcp_oauth_form_proof_rejected")
         return _invalid_request(expired=True)
     # Public issuer comes from server configuration; reverse proxies may use an internal URL.
     origin = request.headers.get("origin")
     issuer = urlsplit(str(settings.mcp_authorization_server_url))
     if origin is not None and origin != f"{issuer.scheme}://{issuer.netloc}":
+        logger.warning("mcp_oauth_form_origin_rejected")
         return _invalid_request(expired=True)
     decision = form.get("decision", "allow")
     if not isinstance(decision, str) or decision not in {"allow", "deny", "resend"}:
