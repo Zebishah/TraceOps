@@ -23,6 +23,7 @@ export default function ResetPasswordPage() {
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading) return;
     if (password !== confirm) { setError('Passwords do not match.'); return; }
     setLoading(true); setError('');
     try {
@@ -34,10 +35,10 @@ export default function ResetPasswordPage() {
   }
   return <AuthFrame><section className="auth-verification">
     <h1 id="auth-title">{complete ? 'Password updated.' : 'Choose a new password.'}</h1>
-    {complete ? <><p>Previous web access tokens have been revoked. Sign in again.</p><Link href="/login" className="auth-submit">Continue to sign in</Link></> : <>
+    {complete ? <><p className="auth-notice" role="status">Your password has been updated. Previous web access tokens have been revoked. Sign in again.</p><Link href="/login" className="auth-submit">Continue to sign in</Link></> : <>
       <p>Use a new password with at least eight characters. This link expires after 30 minutes.</p>
       {error && <p role="alert" className="form-error">{error}</p>}
-      {!/^[A-Za-z0-9_-]{43}$/.test(token) ? <p role="status">This link is invalid or missing. Request another one.</p> : <form onSubmit={(e) => void submit(e)} className="auth-fields">
+      {!/^[A-Za-z0-9_-]{43}$/.test(token) ? <p role="status">This link is invalid or missing. Request another one.</p> : <form onSubmit={(e) => void submit(e)} className="auth-fields" aria-busy={loading}>
         <label>New password<input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
         <label>Confirm new password<input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} /></label>
         <button className="auth-submit" disabled={loading} type="submit">{loading ? <><TraceOpsActionSpinner label="Saving new password" /> Saving…</> : 'Update password'}</button>

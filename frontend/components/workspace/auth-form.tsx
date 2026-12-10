@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { ApiError, post } from '@/lib/product/client';
 import { registrationResponseSchema, verificationTokenFromFragment } from '@/lib/product/auth-contracts';
 import { clearVerification, readVerification, rememberVerification } from '@/lib/product/verification-flow';
+import { queueAuthFeedback } from '@/lib/product/auth-feedback';
 import { AuthFrame } from './auth-frame';
 
 // Existing email links remain usable during the transition to codes.
@@ -126,6 +127,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
       }
       await post('auth/login', z.object({ authenticated: z.boolean() }), { email: address, password });
       clearVerification();
+      queueAuthFeedback(isRegister ? 'workspace-created' : 'signed-in');
       // A full navigation rechecks the HttpOnly session on the server.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign('/app');
@@ -155,12 +157,14 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
       if (token) {
         await post('auth/verification/confirm', z.object({ verified: z.literal(true), message: z.string() }), { token });
         pendingVerificationToken = null; setToken(null); clearVerification();
+        queueAuthFeedback('email-verified');
         // Legacy link confirmation does not create a session.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign('/login');
       } else {
         await post('auth/verification/code', codeResponseSchema, { email: verificationEmail, code });
         clearVerification(); setVerified(true);
+        queueAuthFeedback('workspace-verified');
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign('/app');
       }

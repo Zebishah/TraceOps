@@ -30,9 +30,9 @@ export default function ForgotPasswordPage() {
   }
   return <AuthFrame><section className="auth-verification">
     <h1 id="auth-title">{sent ? 'Check your inbox.' : 'Reset your password.'}</h1>
-    <p>{sent ? 'If your account is eligible, a one-time reset link will arrive. Check spam too. It expires in 30 minutes.' : 'Enter the email you use for your TraceOps workspace.'}</p>
+    <p className={sent ? "auth-notice" : undefined} role={sent ? "status" : undefined}>{sent ? 'If your account is eligible, a one-time reset link will arrive. Check spam too. It expires in 30 minutes.' : 'Enter the email you use for your TraceOps workspace.'}</p>
     {error && <p role="alert" className="form-error">{error}</p>}
-    <form onSubmit={(event) => void submit(event)} className="auth-fields">
+    <form onSubmit={(event) => void submit(event)} className="auth-fields" aria-busy={loading}>
       <label>Email address<input type="email" required maxLength={320} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
       <button className="auth-submit" type="submit" disabled={loading || cooldown}>{loading ? <><TraceOpsActionSpinner label="Sending recovery link" /> Sending…</> : cooldown ? 'Try again in one minute' : sent ? 'Resend reset link' : 'Send reset link'}</button>
     </form>
