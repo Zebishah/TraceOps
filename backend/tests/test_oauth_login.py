@@ -123,6 +123,9 @@ def test_page_explains_real_permissions_and_escapes_client(flow):
         assert flag in cookie
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["referrer-policy"] == "strict-origin"
+    assert 'aria-label="Show password"' in response.text
+    assert 'id="password-eye"' in response.text
+    assert 'id="password-eye-off"' in response.text
     assert response.headers["x-frame-options"] == "DENY"
     csp = response.headers["content-security-policy"]
     assert "default-src 'none'" in csp

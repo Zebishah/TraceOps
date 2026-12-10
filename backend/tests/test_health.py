@@ -18,6 +18,14 @@ def test_health_check_returns_ok() -> None:
     }
 
 
+def test_health_check_supports_head_without_body() -> None:
+    response = client.head("/api/v1/health")
+
+    assert response.status_code == 200
+    assert response.content == b""
+    assert response.headers["content-type"] == "application/json"
+
+
 def test_readiness_check_returns_ready(
     monkeypatch,
 ) -> None:

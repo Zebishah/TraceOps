@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 type HealthResult = tuple[bool, float]
 
 
+@router.head("/health", include_in_schema=False)
 @router.get("/health")
 async def health_check() -> dict[str, str]:
     """Cheap process health check with no external service calls."""
