@@ -3,7 +3,7 @@
 import { TraceOpsActionSpinner } from '@/components/workspace/trace-ops-loader';
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import { ArrowLeft, CircleCheck, Eye, EyeOff, Mail, MailCheck } from 'lucide-react';
+import { ArrowLeft, CircleCheck, Eye, EyeOff, Mail, MailCheck, ShieldCheck } from 'lucide-react';
 import { z } from 'zod';
 import { ApiError, post } from '@/lib/product/client';
 import { registrationResponseSchema, verificationTokenFromFragment } from '@/lib/product/auth-contracts';
@@ -226,10 +226,9 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
           {error && <p ref={errorRef} tabIndex={-1} className="form-error" role="alert">{error}</p>}
           <button className="auth-submit" disabled={pending || cooldown > 0} type="submit"><span>{pending ? <><TraceOpsActionSpinner label={isRegister ? 'Creating workspace' : 'Signing in'} /> {isRegister ? 'Creating workspace…' : 'Signing in…'}</> : cooldown > 0 ? `Try again in ${cooldown}s` : isRegister ? 'Create your workspace' : 'Enter your workspace'}</span><span className="auth-submit-arrow" aria-hidden="true">↗</span></button>
         </form>
-        <div className="auth-mode-switch">{isRegister ? 'Already part of the workspace?' : 'New to TraceOps?'} <a href={isRegister ? '/login' : '/register'} onClick={switchMode} aria-disabled={pending}>{isRegister ? 'Sign in' : 'Create a workspace'} <span aria-hidden="true">↗</span></a></div>
+        <div className="auth-secondary-actions"><div className="auth-mode-switch">{isRegister ? 'Already part of the workspace?' : 'New to TraceOps?'} <a href={isRegister ? '/login' : '/register'} onClick={switchMode} aria-disabled={pending}>{isRegister ? 'Sign in' : 'Create a workspace'} <span aria-hidden="true">↗</span></a></div>{!isRegister && <a href="/forgot-password" className="auth-forgot-link">Forgot password?</a>}</div>
       </>}
-      {!isRegister && !isVerification && <a href="/forgot-password" className="auth-verification-back">Forgot password?</a>}
-      <div className="auth-trust-note"><span aria-hidden="true">◇</span><p>{isVerification ? <>Your code is private.<br />Only enter it here. Never share it with anyone.</> : <>Your workspace, your team.<br />Access is checked against your organization and role.</>}</p></div>
+      <div className="auth-trust-note"><span aria-hidden="true"><ShieldCheck size={20} /></span><div><strong>{isVerification ? 'Keep your code private' : 'Secure workspace access'}</strong><p>{isVerification ? 'Only enter your code here. Never share it with anyone.' : 'Access is protected by your organization membership and role.'}</p></div></div>
     </AuthFrame>
   );
 }

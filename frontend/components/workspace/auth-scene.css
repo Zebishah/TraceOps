@@ -36,3 +36,6 @@
 .auth-fields .auth-password-toggle:hover:not(:disabled){background:#eeeae0;color:#252c20}
 .auth-fields .auth-password-toggle:focus-visible{outline:2px solid #9d804c;outline-offset:-2px}
 .auth-fields .auth-password-toggle:disabled{opacity:.5;cursor:default}
+
+.auth-secondary-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:22px}.auth-secondary-actions .auth-mode-switch{margin:0;font-size:12px;align-items:baseline;gap:6px}.auth-forgot-link{font-size:12px;font-weight:600;color:#5d523c;text-decoration:underline;text-underline-offset:4px}.auth-forgot-link:hover{color:#252c20}.auth-secondary-actions a:focus-visible{outline:2px solid #9d804c;outline-offset:4px}.auth-trust-note{align-items:flex-start;margin-top:24px;padding-top:18px;gap:12px;color:#5f6253}.auth-trust-note>span{display:grid;place-items:center;flex:0 0 34px;height:34px;background:#eee9dc;border-radius:8px;color:#8c7448}.auth-trust-note strong{font-size:12px;line-height:1.5;color:#353d2b}.auth-trust-note p{font-size:11px;line-height:1.6;margin:3px 0 0}.auth-fields .auth-password-toggle{min-width:44px;min-height:44px}
+@media(max-width:480px){.auth-secondary-actions{align-items:flex-start;flex-direction:column;gap:10px}}
