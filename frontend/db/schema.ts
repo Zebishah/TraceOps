@@ -1,4 +1,4 @@
 // Intentionally empty by default.
-// Add Drizzle tables here when the site actually needs a database.
-// See examples/d1/db/schema.ts for an opt-in example.
+// TraceOps stores business data in its FastAPI/PostgreSQL backend.
+// The empty schema is retained for the optional frontend hosting binding.
 export {};
