@@ -260,7 +260,7 @@ export function Landing() {
         <section className="workflow" id="workflow">
           <div className="section-top">
             <span className="eyebrow">02 / FOLLOW THE INVESTIGATION</span>
-            <span className="demo-pill">INTERACTIVE DEMO · SYNTHETIC DATA</span>
+            <span className="demo-pill">REVIEWER PREVIEW · SYNTHETIC DATA</span>
           </div>
           <div className="workflow-heading">
             <h2>
