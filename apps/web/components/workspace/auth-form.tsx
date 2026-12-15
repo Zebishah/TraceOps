@@ -1,4 +1,5 @@
 'use client';
+import AppLink from 'next/link';
 
 import { TraceOpsActionSpinner } from '@/components/workspace/trace-ops-loader';
 
@@ -93,7 +94,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
     // Persist only the email and resend cooldown; never store a password or OTP.
     // The verification form is rendered by the dedicated /verify-email route.
     rememberVerification(address, Date.now() + (sent ? 60_000 : 0));
-    window.location.assign('/verify-email');
+    window.location.assign(new URL('/verify-email', window.location.origin).href);
   }
   function switchMode(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -207,7 +208,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
               <form onSubmit={resend} className="auth-code-resend"><span>Didn’t receive a code?</span><button type="submit" disabled={pending || cooldown > 0}>{cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}</button></form>
             </> : <form onSubmit={resend} aria-busy={pending} className="auth-fields"><label>Registered email address<input name="email" type="email" required maxLength={320} autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@company.com" value={email} onChange={event => setEmail(event.target.value)} disabled={pending} /></label><button className="auth-submit" type="submit" disabled={pending || cooldown > 0}><span>{pending ? <><TraceOpsActionSpinner label="Sending code" /> Sending code…</> : cooldown > 0 ? `Try again in ${cooldown}s` : 'Continue'}</span><span className="auth-submit-arrow" aria-hidden="true">↗</span></button></form>}
           </section>
-          {!verified && <a className="auth-verification-back" href="/login"><ArrowLeft aria-hidden="true" />Return to sign in</a>}
+          {!verified && <AppLink prefetch={false} className="auth-verification-back" href="/login"><ArrowLeft aria-hidden="true" />Return to sign in</AppLink>}
         </div>
       ) : <>
         <form ref={formRef} onSubmit={submit} aria-busy={pending} className="auth-fields">
@@ -226,7 +227,7 @@ function AuthExperience({ register = false, verification = false }: AuthProps) {
           {error && <p ref={errorRef} tabIndex={-1} className="form-error" role="alert">{error}</p>}
           <button className="auth-submit" disabled={pending || cooldown > 0} type="submit"><span>{pending ? <><TraceOpsActionSpinner label={isRegister ? 'Creating workspace' : 'Signing in'} /> {isRegister ? 'Creating workspace…' : 'Signing in…'}</> : cooldown > 0 ? `Try again in ${cooldown}s` : isRegister ? 'Create your workspace' : 'Enter your workspace'}</span><span className="auth-submit-arrow" aria-hidden="true">↗</span></button>
         </form>
-        <div className="auth-secondary-actions"><div className="auth-mode-switch">{isRegister ? 'Already part of the workspace?' : 'New to TraceOps?'} <a href={isRegister ? '/login' : '/register'} onClick={switchMode} aria-disabled={pending}>{isRegister ? 'Sign in' : 'Create a workspace'} <span aria-hidden="true">↗</span></a></div>{!isRegister && <a href="/forgot-password" className="auth-forgot-link">Forgot password?</a>}</div>
+        <div className="auth-secondary-actions"><div className="auth-mode-switch">{isRegister ? 'Already part of the workspace?' : 'New to TraceOps?'} <a href={isRegister ? '/login' : '/register'} onClick={switchMode} aria-disabled={pending}>{isRegister ? 'Sign in' : 'Create a workspace'} <span aria-hidden="true">↗</span></a></div>{!isRegister && <AppLink prefetch={false} href="/forgot-password" className="auth-forgot-link">Forgot password?</AppLink>}</div>
       </>}
       <div className="auth-trust-note"><span aria-hidden="true"><ShieldCheck size={20} /></span><div><strong>{isVerification ? 'Keep your code private' : 'Secure workspace access'}</strong><p>{isVerification ? 'Only enter your code here. Never share it with anyone.' : 'Access is protected by your organization membership and role.'}</p></div></div>
     </AuthFrame>

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dashboardCache, dashboardCacheKey, organizationScope, DASHBOARD_POLL_MS } from '@/lib/product/dashboard-cache';
 
-export function useResource<T>(loader: ((signal: AbortSignal) => Promise<T>) | null, deps: readonly unknown[], pollMs = 0, cachePath?: string | null) {
+export function useResource<T>(loader: ((signal: AbortSignal) => Promise<T>) | null, deps: readonly unknown[], pollMs = 0, cachePath?: string | null, onLoaded?: (value:T)=>void) {
   const cacheKey = cachePath ? dashboardCacheKey(cachePath) : null;
   const snapshot = loader && cacheKey ? dashboardCache.get<T>(cacheKey) : undefined;
   const [data, setData] = useState<T | null>(snapshot?.data ?? null);
@@ -10,6 +10,7 @@ export function useResource<T>(loader: ((signal: AbortSignal) => Promise<T>) | n
   const [loading, setLoading] = useState(Boolean(loader) && !snapshot);
   const [refreshing, setRefreshing] = useState(false);
   const [version, setVersion] = useState(0);
+  const loaded = useRef(onLoaded);
   const saved = useRef(loader);
   const previousDeps = useRef<readonly unknown[] | null>(null);
   const previousCacheKey = useRef(cacheKey);
@@ -21,7 +22,7 @@ export function useResource<T>(loader: ((signal: AbortSignal) => Promise<T>) | n
     setIdentity({ deps: [...deps], key: cacheKey });
     setData(snapshot?.data ?? null); setError(null); setLoading(Boolean(loader) && !snapshot);
   }
-  useEffect(() => { saved.current = loader; });
+  useEffect(() => { saved.current = loader; loaded.current = onLoaded; });
   const refresh = useCallback(() => { if (cacheKey) dashboardCache.refresh(cacheKey); setVersion(value => value + 1); }, [cacheKey]);
 
   useEffect(() => {
@@ -48,7 +49,7 @@ export function useResource<T>(loader: ((signal: AbortSignal) => Promise<T>) | n
       }
       try {
         const value = await saved.current(controller.signal);
-        if (active) { currentData.current = value; setData(value); setError(null); }
+        if (active) { currentData.current = value; setData(value); setError(null); loaded.current?.(value); }
       } catch (cause) {
         if (active && !controller.signal.aborted) {
           if (cacheKey && cause instanceof Error && cause.name === 'AbortError') return;

@@ -2,7 +2,7 @@
 
 import { TraceOpsActionSpinner } from '@/components/workspace/trace-ops-loader';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useSyncExternalStore, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
@@ -11,8 +11,10 @@ import { AuthFrame } from '@/components/workspace/auth-frame';
 
 const resultSchema = z.object({ message: z.string() });
 
+const subscribe = () => () => {};
 export default function ResetPasswordPage() {
-  const [token, setToken] = useState('');
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const [token, setToken] = useState(() => typeof window === 'undefined' ? '' : new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -21,7 +23,7 @@ export default function ResetPasswordPage() {
   const [complete, setComplete] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
-    setToken(new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '');
+
     window.history.replaceState(null, '', '/reset-password');
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -41,7 +43,7 @@ export default function ResetPasswordPage() {
     {complete ? <><p className="auth-notice" role="status">Your password has been updated. Previous web access tokens have been revoked. Sign in again.</p><Link href="/login" className="auth-submit">Continue to sign in</Link></> : <>
       <p>Use a new password with at least eight characters. This link expires after 30 minutes.</p>
       {error && <p role="alert" className="form-error">{error}</p>}
-      {!/^[A-Za-z0-9_-]{43}$/.test(token) ? <p role="status">This link is invalid or missing. Request another one.</p> : <form onSubmit={(e) => void submit(e)} className="auth-fields" aria-busy={loading}>
+      {!mounted ? null : !/^[A-Za-z0-9_-]{43}$/.test(token) ? <p role="status">This link is invalid or missing. Request another one.</p> : <form onSubmit={(e) => void submit(e)} className="auth-fields" aria-busy={loading}>
         <div className="auth-password-control"><label htmlFor="reset-password">New password</label><div className="auth-password-field"><input id="reset-password" required type={showPassword ? 'text' : 'password'} minLength={8} maxLength={128} autoComplete="new-password" value={password} disabled={loading} onChange={e => setPassword(e.target.value)} /><button type="button" className="auth-password-toggle" aria-controls="reset-password" aria-label={showPassword ? 'Hide new password' : 'Show new password'} aria-pressed={showPassword} disabled={loading} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}</button></div></div>
         <div className="auth-password-control"><label htmlFor="reset-confirm">Confirm new password</label><div className="auth-password-field"><input id="reset-confirm" required type={showConfirm ? 'text' : 'password'} minLength={8} maxLength={128} autoComplete="new-password" value={confirm} disabled={loading} onChange={e => setConfirm(e.target.value)} /><button type="button" className="auth-password-toggle" aria-controls="reset-confirm" aria-label={showConfirm ? 'Hide confirm new password' : 'Show confirm new password'} aria-pressed={showConfirm} disabled={loading} onClick={() => setShowConfirm(value => !value)}>{showConfirm ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}</button></div></div>
         <button className="auth-submit" disabled={loading} type="submit">{loading ? <><TraceOpsActionSpinner label="Saving new password" /> Saving…</> : 'Update password'}</button>

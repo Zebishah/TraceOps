@@ -1,4 +1,5 @@
 "use client";
+import AppLink from "next/link";
 import { useState } from "react";
 import {
   InvestigationDemo,
@@ -43,9 +44,9 @@ export function Landing() {
                 Engineering
               </a>
             </nav>
-            <a className="nav-cta" href="/app">
+            <AppLink prefetch={false} className="nav-cta" href="/app">
               Enter workspace <span>↗</span>
-            </a>
+            </AppLink>
             <button
               className="menu"
               aria-label="Toggle navigation"
@@ -189,9 +190,9 @@ export function Landing() {
                   TraceOps helps operations teams investigate customer incidents with AI.
                   Review evidence from company documents and records, then approve sensitive actions before execution.
                 </p>
-                <a className="primary" href="/app">
+                <AppLink prefetch={false} className="primary" href="/app">
                   Explore the product <span>↗</span>
-                </a>
+                </AppLink>
               </div>
               <a
                 href="#workflow"
@@ -333,12 +334,12 @@ export function Landing() {
                 their source. Semantic retrieval and reranking help surface
                 relevant evidence.
               </p>
-              <a className="text-link" href="/app/knowledge">
+              <AppLink prefetch={false} className="text-link" href="/app/knowledge">
                 <span>Explore Knowledge</span>
                 <span className="action-arrow" aria-hidden="true">
                   ↗
                 </span>
-              </a>
+              </AppLink>
             </article>
             <article>
               <span className="index">02 / OPERATIONAL TOOLS</span>
@@ -392,12 +393,12 @@ export function Landing() {
                 transactions. Duplicate-payment checks use operational rules
                 alongside the AI investigation.
               </p>
-              <a className="text-link" href="/app/operations">
+              <AppLink prefetch={false} className="text-link" href="/app/operations">
                 <span>Inspect Operations</span>
                 <span className="action-arrow" aria-hidden="true">
                   ↗
                 </span>
-              </a>
+              </AppLink>
             </article>
             <article className="memory-feature">
               <span className="index">03 / INCIDENT MEMORY</span>
@@ -435,12 +436,12 @@ export function Landing() {
                 resolutions. Historical similarity supplies context; it does not
                 establish current facts or external payment execution.
               </p>
-              <a className="text-link" href="/app/memory">
+              <AppLink prefetch={false} className="text-link" href="/app/memory">
                 <span>Explore Incident Memory</span>
                 <span className="action-arrow" aria-hidden="true">
                   ↗
                 </span>
-              </a>
+              </AppLink>
             </article>
           </div>
         </section>
@@ -468,9 +469,9 @@ export function Landing() {
               Approval and execution are separate states. Refund demonstrations
               use a simulated internal ledger.
             </p>
-            <a className="primary" href="/app/approvals">
+            <AppLink prefetch={false} className="primary" href="/app/approvals">
               See the approval workspace <span>↗</span>
-            </a>
+            </AppLink>
           </div>
           <div className="approval-art">
             <div className="approval-stamp">
@@ -525,9 +526,9 @@ export function Landing() {
                 access. Application identity and the underlying AI model are
                 distinct.
               </p>
-              <a className="light-button" href="/app/mcp">
+              <AppLink prefetch={false} className="light-button" href="/app/mcp">
                 Explore MCP Connections <span>↗</span>
-              </a>
+              </AppLink>
             </div>
             <div className="connection-board">
               <div className="connection-row">
@@ -600,12 +601,12 @@ export function Landing() {
                 their own durable records. An unavailable n8n endpoint should
                 not erase a completed investigation.
               </p>
-              <a className="text-link" href="/app/jobs">
+              <AppLink prefetch={false} className="text-link" href="/app/jobs">
                 <span>Explore Jobs &amp; Recovery</span>
                 <span className="action-arrow" aria-hidden="true">
                   ↗
                 </span>
-              </a>
+              </AppLink>
             </div>
             <div className="recovery-art">
               <div className="recovery-row">
@@ -742,7 +743,7 @@ export function Landing() {
             </p>
           </div>
           <div className="platform-list">
-            <a className="workspace-tile wide" href="/app/incidents">
+            <AppLink prefetch={false} className="workspace-tile wide" href="/app/incidents">
               <span className="tile-number">01</span>
               <span className="tile-icon" aria-hidden="true">
                 ◎
@@ -762,8 +763,8 @@ export function Landing() {
                 </div>
                 <em>Evidence attached</em>
               </div>
-            </a>
-            <a className="workspace-tile " href="/app/approvals">
+            </AppLink>
+            <AppLink prefetch={false} className="workspace-tile " href="/app/approvals">
               <span className="tile-number">02</span>
               <span className="tile-icon" aria-hidden="true">
                 ✓
@@ -774,8 +775,8 @@ export function Landing() {
               <b className="tile-arrow" aria-hidden="true">
                 ↗
               </b>
-            </a>
-            <a className="workspace-tile " href="/app/knowledge">
+            </AppLink>
+            <AppLink prefetch={false} className="workspace-tile " href="/app/knowledge">
               <span className="tile-number">03</span>
               <span className="tile-icon" aria-hidden="true">
                 ▤
@@ -786,8 +787,8 @@ export function Landing() {
               <b className="tile-arrow" aria-hidden="true">
                 ↗
               </b>
-            </a>
-            <a className="workspace-tile " href="/app/mcp">
+            </AppLink>
+            <AppLink prefetch={false} className="workspace-tile " href="/app/mcp">
               <span className="tile-number">04</span>
               <span className="tile-icon" aria-hidden="true">
                 ⌘
@@ -800,8 +801,8 @@ export function Landing() {
               <b className="tile-arrow" aria-hidden="true">
                 ↗
               </b>
-            </a>
-            <a className="workspace-tile " href="/app/automations">
+            </AppLink>
+            <AppLink prefetch={false} className="workspace-tile " href="/app/automations">
               <span className="tile-number">05</span>
               <span className="tile-icon" aria-hidden="true">
                 ↗
@@ -812,8 +813,8 @@ export function Landing() {
               <b className="tile-arrow" aria-hidden="true">
                 ↗
               </b>
-            </a>
-            <a className="workspace-tile " href="/app/jobs">
+            </AppLink>
+            <AppLink prefetch={false} className="workspace-tile " href="/app/jobs">
               <span className="tile-number">06</span>
               <span className="tile-icon" aria-hidden="true">
                 ↻
@@ -824,8 +825,8 @@ export function Landing() {
               <b className="tile-arrow" aria-hidden="true">
                 ↗
               </b>
-            </a>
-            <a className="workspace-tile " href="/app/quality">
+            </AppLink>
+            <AppLink prefetch={false} className="workspace-tile " href="/app/quality">
               <span className="tile-number">07</span>
               <span className="tile-icon" aria-hidden="true">
                 ◇
@@ -836,7 +837,7 @@ export function Landing() {
               <b className="tile-arrow" aria-hidden="true">
                 ↗
               </b>
-            </a>
+            </AppLink>
           </div>
         </section>
         <section className="trust-section">
@@ -852,12 +853,12 @@ export function Landing() {
               decisions to authorized roles. Make the reasoning visible before
               an action is taken.
             </p>
-            <a className="text-link" href="/app/settings">
+            <AppLink prefetch={false} className="text-link" href="/app/settings">
               <span>Explore workspace permissions</span>
               <span className="action-arrow" aria-hidden="true">
                 ↗
               </span>
-            </a>
+            </AppLink>
             <div className="access-visual" aria-hidden="true">
               <div className="access-top">
                 <span>◈   WORKSPACE BOUNDARY</span>
@@ -1097,9 +1098,9 @@ export function Landing() {
             <br />
             <span className="serif">Then make the call.</span>
           </h2>
-          <a className="primary" href="/app">
+          <AppLink prefetch={false} className="primary" href="/app">
             Step inside TraceOps <span>↗</span>
-          </a>
+          </AppLink>
           <p>Sign in to investigate with your organization’s records.</p>
         </section>
       </main>

@@ -1,4 +1,5 @@
 'use client';
+import AppLink from 'next/link';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -49,14 +50,11 @@ export function WorkspaceApp({ children, backendOrigin = null, uploadLimitBytes 
   const membership = auth.data?.memberships.find(m => m.organization_id === selectedOrganization);
   const workspace = useResource(selectedOrganization ? signal => api(`organizations/${selectedOrganization}/dashboard/workspace`, workspaceSchema, { signal }) : null, [selectedOrganization]);
 
-  useEffect(() => {
-    if (!auth.data) return;
-    try {
-      const saved = localStorage.getItem('opspilot.organization');
-      if (auth.data.memberships.some(m => m.organization_id === saved)) setOrganization(saved ?? '');
-    } catch { /* Storage can be unavailable; the first authorized membership still works. */ }
-  }, [auth.data]);
-  useEffect(() => { setMobile(false); }, [pathname]);
+  const [previousPath, setPreviousPath] = useState(pathname);
+  if (previousPath !== pathname) {
+    setPreviousPath(pathname);
+    setMobile(false);
+  }
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => setMessage(''), 6000);
@@ -78,9 +76,9 @@ export function WorkspaceApp({ children, backendOrigin = null, uploadLimitBytes 
   if (auth.loading) {
     content = <><div className="page-heading"><div><span className="app-eyebrow">YOUR OPERATIONS WORKSPACE</span><h1>{name}</h1><p>Connecting to your organization…</p></div></div><State loading /></>;
   } else if (auth.error || !auth.data) {
-    content = <section className="surface workspace-session-state"><h1>Your session needs attention.</h1><p>{auth.error?.message ?? 'Please sign in again.'}</p><div className="page-actions"><button className="btn secondary" onClick={auth.refresh}>Retry connection</button><a className="btn primary-action" href="/login">Sign in to TraceOps ↗</a></div></section>;
+    content = <section className="surface workspace-session-state"><h1>Your session needs attention.</h1><p>{auth.error?.message ?? 'Please sign in again.'}</p><div className="page-actions"><button className="btn secondary" onClick={auth.refresh}>Retry connection</button><AppLink prefetch={false} className="btn primary-action" href="/login">Sign in to TraceOps ↗</AppLink></div></section>;
   } else if (!membership) {
-    content = <section className="surface workspace-session-state"><h1>No workspace available.</h1><p>This account has no organization membership.</p><a href="/register" className="btn primary-action">Create a workspace ↗</a></section>;
+    content = <section className="surface workspace-session-state"><h1>No workspace available.</h1><p>This account has no organization membership.</p><AppLink prefetch={false} href="/register" className="btn primary-action">Create a workspace ↗</AppLink></section>;
   } else {
     const page = section === '' ? <OverviewPage />
       : section === 'incidents' ? (id === 'new' ? <CreateIncidentPage /> : id ? <IncidentPage id={id} /> : <ResourcePage resource="incidents" />)
@@ -90,7 +88,7 @@ export function WorkspaceApp({ children, backendOrigin = null, uploadLimitBytes 
       : section === 'automations' ? <ResourcePage resource="automations" /> : section === 'jobs' ? <JobsPage />
       : section === 'mcp' ? <McpPage /> : section === 'quality' ? <QualityPage /> : section === 'system' ? <SystemPage />
       : section === 'developer' ? <DeveloperPage /> : section === 'settings' ? <SettingsPage />
-      : <div className="state-panel"><h1>Page not found</h1><a href="/app">Return to overview</a></div>;
+      : <div className="state-panel"><h1>Page not found</h1><AppLink prefetch={false} href="/app">Return to overview</AppLink></div>;
     content = <Session.Provider value={{ me: auth.data, organizationId: selectedOrganization, role: membership.role, workspace: workspace.data, backendOrigin, uploadLimitBytes, notify: setMessage }}>
       {workspace.error && <div className="workspace-connection-banner" role="status"><div><strong>Workspace details are temporarily unavailable</strong><p>{workspace.error.message}</p></div><button className="btn secondary" onClick={workspace.refresh}>Retry</button></div>}
       {page}
@@ -99,14 +97,14 @@ export function WorkspaceApp({ children, backendOrigin = null, uploadLimitBytes 
 
   return <div className="dashboard">
     <aside className={`workspace-sidebar ${mobile ? 'visible' : ''}`}>
-      <div className="sidebar-brand"><a href="/"><span className="sidebar-logo"><BrainCircuit size={22}/></span><strong>TraceOps<span>INCIDENT WORKSPACE</span></strong></a><button aria-label="Close navigation" className="mobile-only" onClick={() => setMobile(false)}><X size={18} /></button></div>
+      <div className="sidebar-brand"><AppLink prefetch={false} href="/"><span className="sidebar-logo"><BrainCircuit size={22}/></span><strong>TraceOps<span>INCIDENT WORKSPACE</span></strong></AppLink><button aria-label="Close navigation" className="mobile-only" onClick={() => setMobile(false)}><X size={18} /></button></div>
       <label className="workspace-selector"><span>WORKSPACE</span><select value={selectedOrganization} disabled={!membership} onChange={event => selectOrganization(event.target.value)} aria-label="Selected organization">{!auth.data?.memberships.length && <option value="">{auth.loading ? 'Connecting…' : 'Select a workspace'}</option>}{auth.data?.memberships.map(m => <option key={m.organization_id} value={m.organization_id}>{m.organization_id === selectedOrganization && workspace.data ? workspace.data.name : `Organization ${m.organization_id.slice(0, 8)}`}</option>)}</select><small>{membership ? `${membership.role} access` : 'Checking workspace access'} <ChevronDown size={12} /></small></label>
-      {can(membership?.role,'create')&&<a className="sidebar-create" href="/app/incidents/new"><Plus size={15}/> New investigation <ArrowUpRight size={14}/></a>}
+      {can(membership?.role,'create')&&<AppLink prefetch={false} className="sidebar-create" href="/app/incidents/new"><Plus size={15}/> New investigation <ArrowUpRight size={14}/></AppLink>}
       {navigation.map(group => <div className="navigation-group" key={group.group}><span>{group.group}</span>{group.items.map(([label, path, Icon]) => <button key={path} className={section === path ? 'current' : ''} onClick={() => navigate(path)} aria-current={section === path ? 'page' : undefined}><Icon size={16} /><span>{label}</span>{section === path && <i />}</button>)}</div>)}
       <div className="sidebar-account"><div className="avatar">{auth.data ? auth.data.user.full_name.split(' ').map(n => n[0]).slice(0, 2).join('') : '◈'}</div><div><strong>{auth.data?.user.full_name ?? (auth.loading ? 'Loading account…' : 'Account unavailable')}</strong><small>{auth.data?.user.email ?? 'Your secure workspace'}</small></div><LogoutButton /></div>
     </aside>
     {mobile && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobile(false)} />}
-    <div className="workspace-main"><header className="workspace-topbar"><div><button className="mobile-only" aria-label="Open navigation" onClick={() => setMobile(true)}><Menu size={20} /></button><span className="topbar-workspace-label"><Shield size={12}/> Workspace</span><span className="breadcrumb-slash">/</span><strong>{name}</strong></div><div className="topbar-actions"><button className="global-search" onClick={() => {setSearchOpen(true);searchDialog.current?.showModal();}}><Search size={14} /><span>Search incidents</span><kbd>⌘ K</kbd></button><a href="/">Product website <ArrowUpRight size={12}/></a></div></header>
+    <div className="workspace-main"><header className="workspace-topbar"><div><button className="mobile-only" aria-label="Open navigation" onClick={() => setMobile(true)}><Menu size={20} /></button><span className="topbar-workspace-label"><Shield size={12}/> Workspace</span><span className="breadcrumb-slash">/</span><strong>{name}</strong></div><div className="topbar-actions"><button className="global-search" onClick={() => {setSearchOpen(true);searchDialog.current?.showModal();}}><Search size={14} /><span>Search incidents</span><kbd>⌘ K</kbd></button><AppLink prefetch={false} href="/">Product website <ArrowUpRight size={12}/></AppLink></div></header>
       <main className="workspace-content" key={selectedOrganization + pathname}>{content}{children}</main>
       <footer className="workspace-footer"><span>TraceOps / Evidence · Oversight · Follow-through</span><span>{workspace.data?.environment ?? 'Backend workspace'} · Internal-ledger refund simulation</span></footer>
     </div>
