@@ -1,7 +1,7 @@
 /** Validate the server-configured backend origin. Never accept it from a request. */
 export function backendOrigin(value: unknown): string {
   if (typeof value !== 'string' || !value.trim()) {
-    throw new Error('Set OPSPILOT_BACKEND_URL in frontend/.env.local and restart the frontend.');
+    throw new Error('Set OPSPILOT_BACKEND_URL in apps/web/.env.local and restart the frontend.');
   }
   let url: URL;
   try { url = new URL(value.trim()); }

@@ -23,7 +23,7 @@ material, not sufficient evidence for production quality.
 - The incident classifier remains `groq` by default. Its existing prompt and output schema remain.
 - No migration, financial rule, approval decision, investigation graph, n8n export, or recovery
   schedule changes are included.
-- No new backend runtime dependencies or changes to `backend/uv.lock` are required.
+- No new backend runtime dependencies or changes to `apps/api/uv.lock` are required.
 - ML libraries belong to a separate environment. No models load in the production FastAPI process.
 - Transcription does not create incidents or authorize actions. The UI must show the transcript,
   let the operator correct it and choose the customer, then submit through the existing incident API.
@@ -40,31 +40,31 @@ material, not sufficient evidence for production quality.
 
 | File | Purpose |
 | --- | --- |
-| `backend/src/ops_pilot/api/routes/voice.py` | Two new organization-scoped voice endpoints. |
-| `backend/src/ops_pilot/schemas/voice.py` | Transcription response and bounded speech input. |
-| `backend/src/ops_pilot/services/voice.py` | Groq requests, audio validation, timeouts, concurrency, rate limits. |
-| `backend/src/ops_pilot/api/voice_limit.py` | Voice-only body limits before JSON/multipart parsing. |
-| `backend/src/ops_pilot/api/router.py` | Registers the additive voice router. |
-| `backend/src/ops_pilot/main.py` | Registers the voice-only body-limit middleware. |
-| `backend/src/ops_pilot/core/config.py` | Validated opt-in voice and classifier settings. |
-| `backend/src/ops_pilot/ai/finetuned_classifier.py` | Strict bounded HTTP client for the separate model worker. |
-| `backend/src/ops_pilot/ai/incident_classifier.py` | Selects the optional adapter; preserves Groq as default/fallback. |
-| `backend/src/ops_pilot/finetuning/__init__.py` | Lightweight training-data package. |
-| `backend/src/ops_pilot/finetuning/dataset.py` | Reviewed labels, shared prompt, deduplication, grouped splits, SFT JSONL. |
-| `backend/finetuning/__init__.py` | Offline tooling package, separate from deployed service initialization. |
-| `backend/finetuning/prepare_dataset.py` | CLI for validation and train/validation/test preparation. |
-| `backend/finetuning/train_classifier.py` | Actual PyTorch supervised training with LoRA or QLoRA and response-only loss. |
-| `backend/finetuning/model_runtime.py` | Loads the adapter and validates generated category/priority JSON. |
-| `backend/finetuning/serve_classifier.py` | Token-protected, single-model worker, bound to loopback by default. |
-| `backend/finetuning/evaluate_classifier.py` | Measures category/priority/joint accuracy and invalid outputs. |
-| `backend/finetuning/requirements.txt` | Optional pinned ML dependencies, outside the API lock. |
-| `backend/finetuning/examples/incidents.demo.jsonl` | Synthetic examples for learning the workflow. |
-| `backend/tests/test_voice.py` | Authorization, flags, audio/body limits, provider errors, TTS, rate-limit tests. |
-| `backend/tests/test_finetuned_classifier.py` | Default routing, strict outputs, worker security and fallback tests. |
-| `backend/tests/test_finetuning_dataset.py` | Deduplication, group isolation, deterministic splits, no overwrite tests. |
-| `backend/tests/test_finetuning_training.py` | Optional real one-step LoRA training, adapter save/reload, no download. |
-| `backend/tests/test_classifier_worker.py` | Worker credentials, output contract, sanitized failures. |
-| `backend/.env.example` | Documents every new feature flag. |
+| `apps/api/src/ops_pilot/api/routes/voice.py` | Two new organization-scoped voice endpoints. |
+| `apps/api/src/ops_pilot/schemas/voice.py` | Transcription response and bounded speech input. |
+| `apps/api/src/ops_pilot/services/voice.py` | Groq requests, audio validation, timeouts, concurrency, rate limits. |
+| `apps/api/src/ops_pilot/api/voice_limit.py` | Voice-only body limits before JSON/multipart parsing. |
+| `apps/api/src/ops_pilot/api/router.py` | Registers the additive voice router. |
+| `apps/api/src/ops_pilot/main.py` | Registers the voice-only body-limit middleware. |
+| `apps/api/src/ops_pilot/core/config.py` | Validated opt-in voice and classifier settings. |
+| `apps/api/src/ops_pilot/ai/finetuned_classifier.py` | Strict bounded HTTP client for the separate model worker. |
+| `apps/api/src/ops_pilot/ai/incident_classifier.py` | Selects the optional adapter; preserves Groq as default/fallback. |
+| `apps/api/src/ops_pilot/finetuning/__init__.py` | Lightweight training-data package. |
+| `apps/api/src/ops_pilot/finetuning/dataset.py` | Reviewed labels, shared prompt, deduplication, grouped splits, SFT JSONL. |
+| `apps/api/finetuning/__init__.py` | Offline tooling package, separate from deployed service initialization. |
+| `apps/api/finetuning/prepare_dataset.py` | CLI for validation and train/validation/test preparation. |
+| `apps/api/finetuning/train_classifier.py` | Actual PyTorch supervised training with LoRA or QLoRA and response-only loss. |
+| `apps/api/finetuning/model_runtime.py` | Loads the adapter and validates generated category/priority JSON. |
+| `apps/api/finetuning/serve_classifier.py` | Token-protected, single-model worker, bound to loopback by default. |
+| `apps/api/finetuning/evaluate_classifier.py` | Measures category/priority/joint accuracy and invalid outputs. |
+| `apps/api/finetuning/requirements.txt` | Optional pinned ML dependencies, outside the API lock. |
+| `apps/api/finetuning/examples/incidents.demo.jsonl` | Synthetic examples for learning the workflow. |
+| `apps/api/tests/test_voice.py` | Authorization, flags, audio/body limits, provider errors, TTS, rate-limit tests. |
+| `apps/api/tests/test_finetuned_classifier.py` | Default routing, strict outputs, worker security and fallback tests. |
+| `apps/api/tests/test_finetuning_dataset.py` | Deduplication, group isolation, deterministic splits, no overwrite tests. |
+| `apps/api/tests/test_finetuning_training.py` | Optional real one-step LoRA training, adapter save/reload, no download. |
+| `apps/api/tests/test_classifier_worker.py` | Worker credentials, output contract, sanitized failures. |
+| `apps/api/.env.example` | Documents every new feature flag. |
 | `.gitignore` | Ignores private datasets, adapters, reports, and the ML environment. |
 | `.github/workflows/backend-ci.yml` | Adds disposable Redis for existing integration tests and a CPU LoRA smoke job. |
 
@@ -75,7 +75,7 @@ Run from your local `ops-pilot` repository root:
 ```bash
 git fetch origin
 git switch --track origin/feat/voice-ai-and-classifier-finetuning
-cd backend
+cd apps/api
 uv sync --frozen --group dev
 ```
 
@@ -83,7 +83,7 @@ If the local branch already exists, switch to it instead of creating another tra
 
 ## Enable and test voice
 
-Working directory for all commands below: `ops-pilot/backend`.
+Working directory for all commands below: `TraceOps/apps/api`.
 Keep your existing `.env` values. Add or update:
 
 ```dotenv
@@ -167,7 +167,7 @@ the small deployed Render backend.
 
 ## Train, evaluate, and serve
 
-Working directory: `ops-pilot/backend`. This downloads the selected base model, trains only its
+Working directory: `TraceOps/apps/api`. This downloads the selected base model, trains only its
 LoRA adapter, and saves the adapter/tokenizer plus a training manifest. Check the base-model license.
 
 ```bash
@@ -225,7 +225,7 @@ Rollback: set `INCIDENT_CLASSIFIER_BACKEND=groq` and restart. Approval/refund gu
 
 ## Checks and what they prove
 
-From `ops-pilot/backend`:
+From `TraceOps/apps/api`:
 
 ```bash
 uv run ruff format --check .

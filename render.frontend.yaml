@@ -2,7 +2,7 @@ services:
   - type: web
     name: opspilot-frontend
     runtime: node
-    rootDir: frontend
+    rootDir: apps/web
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm run build:node
     startCommand: pnpm start
     healthCheckPath: /login

@@ -4,9 +4,9 @@ This is an AI-authored English training corpus for TraceOps's category/priority 
 
 ## Files
 
-- `backend/finetuning/examples/incidents.synthetic-v1.jsonl`: 512 ready-to-parse labeled records.
-- `backend/finetuning/examples/incidents.synthetic-v1.provenance.json`: fingerprints, counts, recommended split seed, limitations and explicit synthetic/unapproved status.
-- `backend/tests/test_synthetic_incident_dataset.py`: structural, grouping, split-coverage, fingerprint and quoted-instruction target checks.
+- `apps/api/finetuning/examples/incidents.synthetic-v1.jsonl`: 512 ready-to-parse labeled records.
+- `apps/api/finetuning/examples/incidents.synthetic-v1.provenance.json`: fingerprints, counts, recommended split seed, limitations and explicit synthetic/unapproved status.
+- `apps/api/tests/test_synthetic_incident_dataset.py`: structural, grouping, split-coverage, fingerprint and quoted-instruction target checks.
 
 Each record uses the existing schema: title, description, category, priority and group_id. Metadata such as group IDs is not supplied to the model as incident text.
 
@@ -56,7 +56,7 @@ The same incident family intentionally spans different priorities: a duplicate r
 
 ## Prepare the files
 
-From **ops-pilot/backend**:
+From **TraceOps/apps/api**:
 
 ```bash
 uv sync --frozen --group dev
@@ -69,7 +69,7 @@ Keep the source/provenance files together. The generic optional --review-templat
 
 ## Train and inspect validation results
 
-From **ops-pilot/backend**:
+From **TraceOps/apps/api**:
 
 ```bash
 uv sync --project finetuning --frozen

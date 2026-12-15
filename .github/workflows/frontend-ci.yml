@@ -3,11 +3,11 @@ name: Frontend CI
 on:
   push:
     paths:
-      - "frontend/**"
+      - "apps/web/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     paths:
-      - "frontend/**"
+      - "apps/web/**"
       - ".github/workflows/frontend-ci.yml"
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: frontend
+        working-directory: apps/web
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

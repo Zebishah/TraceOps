@@ -35,7 +35,7 @@ collection names differ, record them before changing any environment settings.
 3. Run a live embedding smoke check on synthetic text, then migrate:
 
 ```sh
-cd backend
+cd apps/api
 uv sync
 uv run python -c 'import asyncio; from ops_pilot.ai.embeddings import embed_query; print(len(asyncio.run(embed_query("synthetic test"))))'
 uv run python scripts/migrate_gemini_embeddings.py --confirm-writes-paused

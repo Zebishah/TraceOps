@@ -15,7 +15,7 @@ VOICE_REQUESTS_PER_MINUTE=10
 INCIDENT_CLASSIFIER_BACKEND=groq
 ```
 
-The backend also needs its existing valid `GROQ_API_KEY` and reachable `REDIS_URL`. These values never belong in frontend/public environment variables. Restart or redeploy after updating configuration. Enabling voice now rejects an empty provider key at startup, but a nonempty key still needs live provider verification. The hosted transcription request consumes provider quota.
+The backend also needs its existing valid `GROQ_API_KEY` and reachable `REDIS_URL`. These values never belong in apps/web/public environment variables. Restart or redeploy after updating configuration. Enabling voice now rejects an empty provider key at startup, but a nonempty key still needs live provider verification. The hosted transcription request consumes provider quota.
 
 The frontend keeps its existing server-side `OPSPILOT_BACKEND_URL`, pointing to the backend origin without `/api/v1`. No new public frontend secret is needed. Deploy the backend and proxy changes before enabling the recorder UI.
 
@@ -84,14 +84,14 @@ Classification returns category, priority, and confidence (number or null). Null
 
 Production activation requires real reviewed/de-identified incidents, proper training, paired held-out evaluation against Groq, and an approved signed release. The committed synthetic smoke adapter is not approved. Its poor results cannot be fixed by adding an environment variable. See [the training and release runbook](finetuning-production-hardening.md).
 
-Deploy the approved package on a separate private model worker with sufficient measured memory and a pre-cached pinned base model. From `ops-pilot/backend`:
+Deploy the approved package on a separate private model worker with sufficient measured memory and a pre-cached pinned base model. From `TraceOps/apps/api`:
 
 ```bash
 uv sync --project finetuning --frozen
 uv run --project finetuning --frozen uvicorn finetuning.serve_classifier:app --env-file finetuning/worker.env --host 127.0.0.1 --port 8001 --workers 1
 ```
 
-Use `backend/finetuning/worker.env.example` as the template. Required worker variables:
+Use `apps/api/finetuning/worker.env.example` as the template. Required worker variables:
 
 | Worker variable | Meaning |
 | --- | --- |
@@ -122,7 +122,7 @@ These capitalized descriptive values are documentation placeholders: use your re
 
 ## 4. Run the live checks
 
-From `ops-pilot/backend`, run `uv sync --frozen --group dev`. In a temporary terminal session set `OPSPILOT_SMOKE_TOKEN` to a signed-in user's backend access token. Do not commit it or put it in screenshots, shell-history commands or frontend code. This is separate from the private worker token.
+From `TraceOps/apps/api`, run `uv sync --frozen --group dev`. In a temporary terminal session set `OPSPILOT_SMOKE_TOKEN` to a signed-in user's backend access token. Do not commit it or put it in screenshots, shell-history commands or frontend code. This is separate from the private worker token.
 
 ```bash
 uv run python -m scripts.check_ai_readiness --api-url https://YOUR_BACKEND --organization-id YOUR_ORGANIZATION_UUID --audio /absolute/path/to/short-recording.webm

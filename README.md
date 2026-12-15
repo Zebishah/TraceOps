@@ -4,7 +4,7 @@
 
 TraceOps investigates operational incidents using organization knowledge, live business records, AI agents, and human oversight. It brings the investigation, evidence, proposed next steps, approvals, and execution history into one multi-tenant workspace.
 
-**[Explore live demo](https://trace-ops-pearl.vercel.app/)** · [Architecture](docs/architecture.md) · [Frontend guide](frontend/README.md)
+**[Explore live demo](https://trace-ops-pearl.vercel.app/)** · [Architecture](docs/architecture.md) · [Frontend guide](apps/web/README.md)
 
 Previously branded OpsPilot and IncidentIQ, this repository now uses TraceOps as its product identity.
 
@@ -48,17 +48,17 @@ PostgreSQL is the source of truth. Qdrant stores retrieval vectors; Redis suppor
 
 | Path | Responsibility |
 |---|---|
-| `backend/src/ops_pilot/` | API, agents, retrieval, workflows, services, MCP, and integrations |
-| `backend/migrations/` | Alembic database migrations |
-| `backend/tests/` | Backend unit, contract, and integration coverage |
-| `backend/finetuning/` | Optional model training, serving, and evaluation tools |
-| `backend/infrastructure/n8n/` | Importable automation workflow definitions and n8n image |
-| `backend/src/ops_pilot/integrations/n8n_assets/workflows/` | Matching packaged workflow definitions |
+| `apps/api/src/ops_pilot/` | API, agents, retrieval, workflows, services, MCP, and integrations |
+| `apps/api/migrations/` | Alembic database migrations |
+| `apps/api/tests/` | Backend unit, contract, and integration coverage |
+| `apps/api/finetuning/` | Optional model training, serving, and evaluation tools |
+| `apps/api/infrastructure/n8n/` | Importable automation workflow definitions and n8n image |
+| `apps/api/src/ops_pilot/integrations/n8n_assets/workflows/` | Matching packaged workflow definitions |
 | `infrastructure/n8n/` | Repository-root n8n image entry point |
-| `frontend/` | Landing page, authenticated workspace, and backend proxy |
+| `apps/web/` | Landing page, authenticated workspace, and backend proxy |
 | `docs/` | Architecture, authentication, knowledge, and deployment guides |
 
-The Python import package and deployed configuration identifiers retain their original names for compatibility. The frontend hosting configuration and Worker are functional build dependencies, not disposable local artifacts. See [workflow asset organization](backend/infrastructure/n8n/README.md).
+The Python import package and deployed configuration identifiers retain their original names for compatibility. The frontend hosting configuration and Worker are functional build dependencies, not disposable local artifacts. See [workflow asset organization](apps/api/infrastructure/n8n/README.md).
 
 ## Local development
 
@@ -66,15 +66,15 @@ Requirements: Python 3.12+, uv, Node.js 22, the frontend's pinned pnpm version, 
 
 ```bash
 git clone https://github.com/Zebishah/TraceOps.git
-cd TraceOps/backend
+cd TraceOps/apps/api
 cp .env.example .env
 uv sync
 ```
 
-Configure `DATABASE_URL`, a strong `JWT_SECRET_KEY`, and the provider settings for the features you will run. Set `APP_NAME="TraceOps API"`. PostgreSQL, Qdrant, Redis, S3, embedding, reranking, Groq, Inngest, and n8n settings are documented in [the environment template](backend/.env.example). Never use example secrets in a shared deployment.
+Configure `DATABASE_URL`, a strong `JWT_SECRET_KEY`, and the provider settings for the features you will run. Set `APP_NAME="TraceOps API"`. PostgreSQL, Qdrant, Redis, S3, embedding, reranking, Groq, Inngest, and n8n settings are documented in [the environment template](apps/api/.env.example). Never use example secrets in a shared deployment.
 
 ```bash
-# From TraceOps/backend/
+# From TraceOps/apps/api/
 uv run alembic upgrade head
 uv run uvicorn ops_pilot.main:app --reload --host 127.0.0.1 --port 8000
 ```
@@ -82,31 +82,31 @@ uv run uvicorn ops_pilot.main:app --reload --host 127.0.0.1 --port 8000
 In a second terminal, from the repository root:
 
 ```bash
-cd frontend
+cd apps/web
 cp .env.example .env.local
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Set `OPSPILOT_BACKEND_URL=http://127.0.0.1:8000` in `frontend/.env.local`. This existing server-only setting remains the backend connection contract. Open the development URL printed by the frontend; API documentation is at `http://127.0.0.1:8000/docs`.
+Set `OPSPILOT_BACKEND_URL=http://127.0.0.1:8000` in `apps/web/.env.local`. This existing server-only setting remains the backend connection contract. Open the development URL printed by the frontend; API documentation is at `http://127.0.0.1:8000/docs`.
 
-Background jobs require configured Inngest execution; importing n8n definitions alone does not run them. See [the frontend guide](frontend/README.md), [architecture](docs/architecture.md), and [authentication rollout](docs/authentication-readiness.md).
+Background jobs require configured Inngest execution; importing n8n definitions alone does not run them. See [the frontend guide](apps/web/README.md), [architecture](docs/architecture.md), and [authentication rollout](docs/authentication-readiness.md).
 
 ## Verification
 
 ```bash
-# From TraceOps/backend/
+# From TraceOps/apps/api/
 uv run ruff check .
 uv run mypy
 uv run pytest
 
-# From TraceOps/frontend/
+# From TraceOps/apps/web/
 pnpm run typecheck
 pnpm test
 pnpm run build
 ```
 
-Integration tests and end-to-end workflows require their external dependencies and appropriate credentials. Optional fine-tuning has its own dependencies in `backend/finetuning/pyproject.toml`; it is separate from the API runtime.
+Integration tests and end-to-end workflows require their external dependencies and appropriate credentials. Optional fine-tuning has its own dependencies in `apps/api/finetuning/pyproject.toml`; it is separate from the API runtime.
 
 ## Demonstration boundaries
 

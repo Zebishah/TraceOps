@@ -7,7 +7,7 @@ from ops_pilot.services.project_knowledge_ingestion import (
 
 
 async def main() -> None:
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[3]
 
     knowledge_directory = project_root / "docs" / "project-knowledge"
 

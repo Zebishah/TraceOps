@@ -47,10 +47,10 @@ tmp/
 
 # Optional ML environment and local incident datasets/model artifacts
 .venv-finetuning/
-/backend/finetuning/data/
-/backend/finetuning/adapters/
-/backend/finetuning/reports/
-/backend/finetuning/runs/
-/backend/finetuning/keys/
-/backend/finetuning/worker.env
+/apps/api/finetuning/data/
+/apps/api/finetuning/adapters/
+/apps/api/finetuning/reports/
+/apps/api/finetuning/runs/
+/apps/api/finetuning/keys/
+/apps/api/finetuning/worker.env
 *.private.key

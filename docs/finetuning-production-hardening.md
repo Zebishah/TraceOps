@@ -21,46 +21,46 @@ The existing Groq classifier stays selected unless explicitly changed. No databa
 
 | File | Responsibility |
 | --- | --- |
-| `backend/src/ops_pilot/finetuning/dataset.py` | Deduplication, deterministic group splits, order-independent dataset identity, split hashes, overlap and duplicate checks across all splits. |
-| `backend/src/ops_pilot/finetuning/quality.py` | Strict evaluation/review records, confusion matrices, per-class precision/recall/F1, safety metrics, paired comparison and promotion policy. |
-| `backend/finetuning/prepare_dataset.py` | Preparation CLI; can emit an explicitly unapproved review template. |
-| `backend/finetuning/train_classifier.py` | Actual adapter optimization, pinned model/tokenizer, checkpoints, resume validation, best-validation adapter selection and checksummed final manifest. |
-| `backend/finetuning/artifacts.py` | Shared loading configuration, pinned references, file hashing, verification, atomic JSON writes and inference-only packaging. |
-| `backend/finetuning/model_runtime.py` | Loads the verified base/adapter pair with the recorded loading settings; bounded deterministic generation and strict label validation. |
-| `backend/finetuning/process_worker.py` | Model child process, IPC, hard deadlines, forced termination, graceful shutdown and recovery. |
-| `backend/finetuning/http_limits.py` | Limits JSON bodies before parsing, including chunked requests and upload timeouts. |
-| `backend/finetuning/serve_classifier.py` | Private FastAPI worker, signed production boot, token checks, single active prediction, health and metrics. |
-| `backend/finetuning/evaluate_classifier.py` | Evaluates adapter/Groq/base on verified validation or test splits; saves case evidence and readable summary metrics. |
-| `backend/finetuning/run_experiments.py` | Sequential reproducible model/rank/learning-rate experiments; selection uses validation only. |
-| `backend/finetuning/examples/experiments.cpu.json` | Starting CPU experiment plan with pinned model revisions; not evidence that those settings are optimal. |
-| `backend/finetuning/package_artifact.py` | Copies only verified inference files; excludes checkpoints and optimizer state. |
-| `backend/finetuning/release.py` | Offline Ed25519 key generation/approval and public-key-only worker verification. |
-| `backend/finetuning/verify_qwen.py` | Repeats actual Qwen training, reload, base/adapter validation and authenticated HTTP serving checks on synthetic data. |
-| `backend/finetuning/pyproject.toml`, `uv.lock` | Separate frozen CPU dependency graph. The normal API lock remains unchanged. |
-| `backend/finetuning/requirements.txt` | Legacy/manual GPU-environment dependency list; CPU reproducibility uses the separate lock. |
-| `backend/finetuning/worker.env.example` | Production worker settings template. Actual `worker.env` is ignored. |
-| `backend/src/ops_pilot/ai/finetuned_classifier.py` | Worker client, expected-release header check, telemetry and explicit unavailable confidence. |
-| `backend/src/ops_pilot/ai/incident_classifier.py` | Opt-in selection, existing Groq fallback and classification/fallback logs. |
-| `backend/src/ops_pilot/core/config.py` | Requires an approved release ID when selecting the adapter in production. |
-| `backend/src/ops_pilot/core/logging.py` | Includes bounded classifier telemetry fields in existing JSON logs. |
-| `backend/src/ops_pilot/schemas/incident_classification.py`, `schemas/incidents.py`, `workflows/incident/state.py`, `evaluation/classification.py` | Carry and validate unavailable confidence as `null` rather than a fabricated numeric score. |
-| `frontend/lib/product/contracts.ts`, `frontend/components/workspace/incidents.tsx`, `frontend/components/workspace/intelligence.tsx` | Accept nullable confidence and display `Unavailable`; numeric displays retain their behavior. |
-| `frontend/tests/classification-confidence.test.mts` | Covers nullable and existing numeric confidence. |
-| `backend/tests/test_finetuning_quality.py`, `test_finetuning_artifacts.py`, `test_finetuning_process.py`, `finetuning_helpers.py` | Tests for quality gates, signatures, tampering, packaging, deadlines, cancellation and dead-child recovery. Fixtures are artificial unit-test evidence only. |
+| `apps/api/src/ops_pilot/finetuning/dataset.py` | Deduplication, deterministic group splits, order-independent dataset identity, split hashes, overlap and duplicate checks across all splits. |
+| `apps/api/src/ops_pilot/finetuning/quality.py` | Strict evaluation/review records, confusion matrices, per-class precision/recall/F1, safety metrics, paired comparison and promotion policy. |
+| `apps/api/finetuning/prepare_dataset.py` | Preparation CLI; can emit an explicitly unapproved review template. |
+| `apps/api/finetuning/train_classifier.py` | Actual adapter optimization, pinned model/tokenizer, checkpoints, resume validation, best-validation adapter selection and checksummed final manifest. |
+| `apps/api/finetuning/artifacts.py` | Shared loading configuration, pinned references, file hashing, verification, atomic JSON writes and inference-only packaging. |
+| `apps/api/finetuning/model_runtime.py` | Loads the verified base/adapter pair with the recorded loading settings; bounded deterministic generation and strict label validation. |
+| `apps/api/finetuning/process_worker.py` | Model child process, IPC, hard deadlines, forced termination, graceful shutdown and recovery. |
+| `apps/api/finetuning/http_limits.py` | Limits JSON bodies before parsing, including chunked requests and upload timeouts. |
+| `apps/api/finetuning/serve_classifier.py` | Private FastAPI worker, signed production boot, token checks, single active prediction, health and metrics. |
+| `apps/api/finetuning/evaluate_classifier.py` | Evaluates adapter/Groq/base on verified validation or test splits; saves case evidence and readable summary metrics. |
+| `apps/api/finetuning/run_experiments.py` | Sequential reproducible model/rank/learning-rate experiments; selection uses validation only. |
+| `apps/api/finetuning/examples/experiments.cpu.json` | Starting CPU experiment plan with pinned model revisions; not evidence that those settings are optimal. |
+| `apps/api/finetuning/package_artifact.py` | Copies only verified inference files; excludes checkpoints and optimizer state. |
+| `apps/api/finetuning/release.py` | Offline Ed25519 key generation/approval and public-key-only worker verification. |
+| `apps/api/finetuning/verify_qwen.py` | Repeats actual Qwen training, reload, base/adapter validation and authenticated HTTP serving checks on synthetic data. |
+| `apps/api/finetuning/pyproject.toml`, `uv.lock` | Separate frozen CPU dependency graph. The normal API lock remains unchanged. |
+| `apps/api/finetuning/requirements.txt` | Legacy/manual GPU-environment dependency list; CPU reproducibility uses the separate lock. |
+| `apps/api/finetuning/worker.env.example` | Production worker settings template. Actual `worker.env` is ignored. |
+| `apps/api/src/ops_pilot/ai/finetuned_classifier.py` | Worker client, expected-release header check, telemetry and explicit unavailable confidence. |
+| `apps/api/src/ops_pilot/ai/incident_classifier.py` | Opt-in selection, existing Groq fallback and classification/fallback logs. |
+| `apps/api/src/ops_pilot/core/config.py` | Requires an approved release ID when selecting the adapter in production. |
+| `apps/api/src/ops_pilot/core/logging.py` | Includes bounded classifier telemetry fields in existing JSON logs. |
+| `apps/api/src/ops_pilot/schemas/incident_classification.py`, `schemas/incidents.py`, `workflows/incident/state.py`, `evaluation/classification.py` | Carry and validate unavailable confidence as `null` rather than a fabricated numeric score. |
+| `apps/web/lib/product/contracts.ts`, `apps/web/components/workspace/incidents.tsx`, `apps/web/components/workspace/intelligence.tsx` | Accept nullable confidence and display `Unavailable`; numeric displays retain their behavior. |
+| `apps/web/tests/classification-confidence.test.mts` | Covers nullable and existing numeric confidence. |
+| `apps/api/tests/test_finetuning_quality.py`, `test_finetuning_artifacts.py`, `test_finetuning_process.py`, `finetuning_helpers.py` | Tests for quality gates, signatures, tampering, packaging, deadlines, cancellation and dead-child recovery. Fixtures are artificial unit-test evidence only. |
 | Existing classifier/dataset/training/incident API tests | Default routing, release mismatch, auth, unavailable confidence, real training and resumed/uninterrupted equivalence. |
 | `.github/workflows/backend-ci.yml` | API checks, frozen CPU adapter tests, frontend confidence contract and optional real-Qwen verification. |
-| `.gitignore`, `backend/.env.example` | Private output exclusions and release-ID configuration. |
+| `.gitignore`, `apps/api/.env.example` | Private output exclusions and release-ID configuration. |
 
 ## Working directory and isolated installation
 
-From the repository root, select this branch with `git switch feat/production-finetuning-hardening`. Run all commands below from **`ops-pilot/backend`** unless explicitly stated otherwise.
+From the repository root, select this branch with `git switch feat/production-finetuning-hardening`. Run all commands below from **`TraceOps/apps/api`** unless explicitly stated otherwise.
 
 ```bash
 uv sync --frozen --group dev
 uv sync --project finetuning --frozen
 ```
 
-The API uses `backend/.venv`. Training/serving uses `backend/finetuning/.venv`. Keep both environments separate. Commands below use `--frozen` to preserve the training lock.
+The API uses `apps/api/.venv`. Training/serving uses `apps/api/finetuning/.venv`. Keep both environments separate. Commands below use `--frozen` to preserve the training lock.
 
 For CUDA QLoRA, create a separate hardware-specific environment with an appropriate CUDA PyTorch build, the pinned ML requirements and `bitsandbytes==0.50.2`. Validate that environment on the target GPU and retain its complete lock/build identity. Do not use the CPU lock and assume it enables CUDA. The current QLoRA compute dtype is conservatively float32; GPU throughput/precision tuning needs hardware validation.
 
@@ -211,7 +211,7 @@ Adapter classifications now return `confidence: null`; investigation responses c
 
 ## Verification and its limits
 
-From `ops-pilot/backend`:
+From `TraceOps/apps/api`:
 
 ```bash
 uv run ruff format --check .

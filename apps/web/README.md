@@ -22,9 +22,9 @@ pnpm build
 
 ## Backend connection
 
-Set `OPSPILOT_BACKEND_URL` in `frontend/.env.local` to your backend root URL. `.env.example` contains the current Render example. Restart `pnpm dev` after changing it. The server-side allowlisted proxy, API documentation link, and MCP fallback all derive their origin from this setting. It is a server setting, not a `VITE_*` or `NEXT_PUBLIC_*` client variable. Sign in using an existing TraceOps backend account. Access tokens stay in an HttpOnly, SameSite cookie; backend authorization remains authoritative. Credentials and records are never seeded into the frontend.
+Set `OPSPILOT_BACKEND_URL` in `apps/web/.env.local` to your backend root URL. `.env.example` contains the current Render example. Restart `pnpm dev` after changing it. The server-side allowlisted proxy, API documentation link, and MCP fallback all derive their origin from this setting. It is a server setting, not a `VITE_*` or `NEXT_PUBLIC_*` client variable. Sign in using an existing TraceOps backend account. Access tokens stay in an HttpOnly, SameSite cookie; backend authorization remains authoritative. Credentials and records are never seeded into the frontend.
 
-The dashboard collection, overview, safe configuration, curated project knowledge, and evaluation APIs require the companion changes in backend/ at the repository root. Run the backend checks and deploy before using the connected collections. No database migration is required.
+The dashboard collection, overview, safe configuration, curated project knowledge, and evaluation APIs require the companion changes in apps/api/ at the repository root. Run the backend checks and deploy before using the connected collections. No database migration is required.
 
 ## Product surfaces
 
@@ -43,7 +43,7 @@ Frontend type checks, proxy policy tests, and the production build are local che
 
 ## Hosting
 
-Preserve .openai/hosting.json, worker/index.ts, the Sites Vite integration and the maintained scripts. Generated dist output and local runtime state are excluded from source control. The hosted preview remains owner-private. Run local frontend commands from frontend/.
+Preserve .openai/hosting.json, worker/index.ts, the Sites Vite integration and the maintained scripts. Generated dist output and local runtime state are excluded from source control. The hosted preview remains owner-private. Run local frontend commands from apps/web/.
 
 ## Dashboard troubleshooting
 
@@ -55,4 +55,4 @@ For hosted Workers, set `OPSPILOT_BACKEND_URL` as the deployment's runtime varia
 
 ## Email verification
 
-The `/verify-email` screen supports Resend verification links, resend requests, and explicit confirmation. Configure Resend on the **Python backend**, using `RESEND_API_KEY`, `EMAIL_FROM`, `FRONTEND_BASE_URL`, and `EMAIL_VERIFICATION_ENABLED`. No Resend key belongs in the frontend deployment. See [the authentication rollout guide](../docs/authentication-readiness.md) for the database migration, safe deployment order, optional limits, and existing-account behavior. The frontend keeps its existing `OPSPILOT_BACKEND_URL` setting.
+The `/verify-email` screen supports Resend verification links, resend requests, and explicit confirmation. Configure Resend on the **Python backend**, using `RESEND_API_KEY`, `EMAIL_FROM`, `FRONTEND_BASE_URL`, and `EMAIL_VERIFICATION_ENABLED`. No Resend key belongs in the frontend deployment. See [the authentication rollout guide](../../docs/authentication-readiness.md) for the database migration, safe deployment order, optional limits, and existing-account behavior. The frontend keeps its existing `OPSPILOT_BACKEND_URL` setting.

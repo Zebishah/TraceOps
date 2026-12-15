@@ -19,7 +19,7 @@ The new finite-labels-v1 generation policy permits exactly the 32 canonical JSON
 
 ## Apply to your already trained adapter
 
-From your local **ops-pilot/backend** directory, after selecting this PR's branch:
+From your local **TraceOps/apps/api** directory, after selecting this PR's branch:
 
 ```bash
 uv sync --project finetuning --frozen
@@ -61,12 +61,12 @@ Do not claim that invalid output or semantic error rates improved until the actu
 
 | File | Responsibility |
 | --- | --- |
-| backend/finetuning/label_decoding.py | Immutable versioned label vocabulary, tokenizer checks and allowed next-token paths. |
-| backend/finetuning/artifacts.py | Recorded decoding policy and derivation identity, preserving legacy fingerprints. |
-| backend/finetuning/model_runtime.py | Initializes and applies the artifact's selected policy during generation. |
-| backend/finetuning/train_classifier.py | Records the finite-label policy on newly trained artifacts. |
-| backend/finetuning/constrain_classifier.py | Validates and copies an existing trained package into a new constrained package. |
-| backend/tests/test_finite_label_decoding.py | Valid paths, forbidden outputs, EOS/budgets, legacy hashes and immutable conversion. |
-| backend/tests/test_finetuning_training.py | Actual tiny-model training, constrained generation, real-tokenizer conversion and resume equivalence. |
-| backend/tests/test_finetuning_artifacts.py | Verifies that an older signed release cannot authorize a changed policy. |
+| apps/api/finetuning/label_decoding.py | Immutable versioned label vocabulary, tokenizer checks and allowed next-token paths. |
+| apps/api/finetuning/artifacts.py | Recorded decoding policy and derivation identity, preserving legacy fingerprints. |
+| apps/api/finetuning/model_runtime.py | Initializes and applies the artifact's selected policy during generation. |
+| apps/api/finetuning/train_classifier.py | Records the finite-label policy on newly trained artifacts. |
+| apps/api/finetuning/constrain_classifier.py | Validates and copies an existing trained package into a new constrained package. |
+| apps/api/tests/test_finite_label_decoding.py | Valid paths, forbidden outputs, EOS/budgets, legacy hashes and immutable conversion. |
+| apps/api/tests/test_finetuning_training.py | Actual tiny-model training, constrained generation, real-tokenizer conversion and resume equivalence. |
+| apps/api/tests/test_finetuning_artifacts.py | Verifies that an older signed release cannot authorize a changed policy. |
 | .github/workflows/backend-ci.yml | Runs finite-decoder tests in the frozen CPU environment and checks helper types. |

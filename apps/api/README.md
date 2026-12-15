@@ -4,7 +4,7 @@ Python/FastAPI API for TraceOps's multi-tenant investigations, knowledge retriev
 
 ## Development
 
-Run these commands from `backend/`:
+Run these commands from `apps/api/`:
 
 ```bash
 cp .env.example .env
@@ -28,4 +28,4 @@ uv run mypy
 uv run pytest
 ```
 
-See the [project README](../README.md), [architecture](../docs/architecture.md), and [environment template](.env.example) for the full setup and integration boundaries. The Python package remains `ops_pilot` for compatibility. Optional fine-tuning dependencies live separately under `finetuning/`.
+See the [project README](../../README.md), [architecture](../../docs/architecture.md), and [environment template](.env.example) for the full setup and integration boundaries. The Python package remains `ops_pilot` for compatibility. Optional fine-tuning dependencies live separately under `finetuning/`.

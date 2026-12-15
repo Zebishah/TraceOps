@@ -4,7 +4,7 @@ TraceOps now supports automatic six-digit email verification with Resend. Passwo
 
 ## Backend environment
 
-Set these on the **Python backend in Render**, or in `backend/.env` for local development. Resend keys never belong in browser code, a `NEXT_PUBLIC_` variable, or Git.
+Set these on the **Python backend in Render**, or in `apps/api/.env` for local development. Resend keys never belong in browser code, a `NEXT_PUBLIC_` variable, or Git.
 
 | Variable | Value |
 | --- | --- |
@@ -30,7 +30,7 @@ The backend validates delivery configuration at startup when verification is ena
 ## Deploy in this order
 
 1. Review and merge the auth PR. Keep `EMAIL_VERIFICATION_ENABLED=false` while rolling out.
-2. From `ops-pilot/backend`, with the intended database configured, run:
+2. From `TraceOps/apps/api`, with the intended database configured, run:
 
    ```bash
    uv run alembic upgrade head

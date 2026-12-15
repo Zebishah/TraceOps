@@ -3,33 +3,33 @@ name: Backend CI
 on:
   push:
     paths:
-      - "backend/**"
-      - "frontend/lib/product/contracts.ts"
-      - "frontend/components/workspace/incidents.tsx"
-      - "frontend/components/workspace/intelligence.tsx"
-      - "frontend/tests/classification-confidence.test.mts"
-      - "frontend/lib/product/proxy-policy.ts"
-      - "frontend/lib/product/voice-proxy.ts"
-      - "frontend/lib/product/voice-contracts.ts"
-      - "frontend/tests/voice-contracts.test.mts"
-      - "frontend/app/api/backend/**"
-      - "frontend/tests/voice-proxy.test.mts"
-      - "frontend/tests/proxy-policy.test.ts"
+      - "apps/api/**"
+      - "apps/web/lib/product/contracts.ts"
+      - "apps/web/components/workspace/incidents.tsx"
+      - "apps/web/components/workspace/intelligence.tsx"
+      - "apps/web/tests/classification-confidence.test.mts"
+      - "apps/web/lib/product/proxy-policy.ts"
+      - "apps/web/lib/product/voice-proxy.ts"
+      - "apps/web/lib/product/voice-contracts.ts"
+      - "apps/web/tests/voice-contracts.test.mts"
+      - "apps/web/app/api/backend/**"
+      - "apps/web/tests/voice-proxy.test.mts"
+      - "apps/web/tests/proxy-policy.test.ts"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
-      - "backend/**"
-      - "frontend/lib/product/contracts.ts"
-      - "frontend/components/workspace/incidents.tsx"
-      - "frontend/components/workspace/intelligence.tsx"
-      - "frontend/tests/classification-confidence.test.mts"
-      - "frontend/lib/product/proxy-policy.ts"
-      - "frontend/lib/product/voice-proxy.ts"
-      - "frontend/lib/product/voice-contracts.ts"
-      - "frontend/tests/voice-contracts.test.mts"
-      - "frontend/app/api/backend/**"
-      - "frontend/tests/voice-proxy.test.mts"
-      - "frontend/tests/proxy-policy.test.ts"
+      - "apps/api/**"
+      - "apps/web/lib/product/contracts.ts"
+      - "apps/web/components/workspace/incidents.tsx"
+      - "apps/web/components/workspace/intelligence.tsx"
+      - "apps/web/tests/classification-confidence.test.mts"
+      - "apps/web/lib/product/proxy-policy.ts"
+      - "apps/web/lib/product/voice-proxy.ts"
+      - "apps/web/lib/product/voice-contracts.ts"
+      - "apps/web/tests/voice-contracts.test.mts"
+      - "apps/web/app/api/backend/**"
+      - "apps/web/tests/voice-proxy.test.mts"
+      - "apps/web/tests/proxy-policy.test.ts"
       - ".github/workflows/backend-ci.yml"
   workflow_dispatch:
     inputs:
@@ -64,7 +64,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: backend
+        working-directory: apps/api
 
     env:
       ENVIRONMENT: development
@@ -103,7 +103,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-test-results
-          path: backend/test-results.xml
+          path: apps/api/test-results.xml
           if-no-files-found: ignore
 
   training-smoke:
@@ -112,7 +112,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: backend
+        working-directory: apps/api
     env:
       ENVIRONMENT: development
       INNGEST_DEV: "true"
@@ -147,19 +147,19 @@ jobs:
       - name: Install the bounded contract-test dependency
         run: |
           npm install --prefix "$RUNNER_TEMP/confidence-contract" --no-audit --no-fund zod@3.25.76 typescript@5.9.3 @types/node@22.19.19
-          ln -s "$RUNNER_TEMP/confidence-contract/node_modules" frontend/node_modules
+          ln -s "$RUNNER_TEMP/confidence-contract/node_modules" apps/web/node_modules
       - name: Check voice, confidence and proxy contracts
-        run: node --experimental-strip-types --test frontend/tests/classification-confidence.test.mts frontend/tests/voice-proxy.test.mts frontend/tests/proxy-policy.test.ts frontend/tests/voice-contracts.test.mts
+        run: node --experimental-strip-types --test apps/web/tests/classification-confidence.test.mts apps/web/tests/voice-proxy.test.mts apps/web/tests/proxy-policy.test.ts apps/web/tests/voice-contracts.test.mts
 
       - name: Check voice module types
         run: >-
           "$RUNNER_TEMP/confidence-contract/node_modules/.bin/tsc"
           --strict --noEmit --skipLibCheck --target ES2022 --module ESNext
           --moduleResolution bundler --allowImportingTsExtensions
-          --typeRoots frontend/node_modules/@types --types node
-          frontend/lib/product/voice-proxy.ts frontend/lib/product/voice-contracts.ts
-          frontend/lib/product/proxy-policy.ts frontend/tests/voice-proxy.test.mts
-          frontend/tests/voice-contracts.test.mts
+          --typeRoots apps/web/node_modules/@types --types node
+          apps/web/lib/product/voice-proxy.ts apps/web/lib/product/voice-contracts.ts
+          apps/web/lib/product/proxy-policy.ts apps/web/tests/voice-proxy.test.mts
+          apps/web/tests/voice-contracts.test.mts
 
   qwen-verification:
     name: Optional pinned Qwen CPU verification
@@ -168,7 +168,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: backend
+        working-directory: apps/api
     env:
       TOKENIZERS_PARALLELISM: "false"
       HF_HUB_DISABLE_XET: "1"
@@ -187,5 +187,5 @@ jobs:
         if: always()
         with:
           name: qwen-synthetic-verification
-          path: backend/finetuning/runs/qwen-verification/verification.json
+          path: apps/api/finetuning/runs/qwen-verification/verification.json
           if-no-files-found: ignore
