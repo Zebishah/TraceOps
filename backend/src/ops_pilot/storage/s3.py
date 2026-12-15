@@ -1,11 +1,13 @@
-from typing import BinaryIO
+from typing import TYPE_CHECKING, BinaryIO
 
 import boto3
 from anyio import to_thread
-from mypy_boto3_s3.client import S3Client
 
 from ops_pilot.core.config import get_settings
 from ops_pilot.core.exceptions import DocumentTooLargeError
+
+if TYPE_CHECKING:
+    from mypy_boto3_s3.client import S3Client
 
 MAX_S3_DOCUMENT_DOWNLOAD_BYTES = 10 * 1024 * 1024
 
