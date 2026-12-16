@@ -12,7 +12,7 @@ from ops_pilot.services.automation_outbox import (
     fn_id="recover-automation-deliveries",
     name="Recover Automation Deliveries",
     trigger=inngest.TriggerCron(
-        cron="0 */2 * * *",
+        cron="30 22 * * 0",
     ),
     retries=2,
 )
